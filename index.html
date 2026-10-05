@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>IEEEForge — Paper Editor</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%2306b6d4'/%3E%3Cstop offset='1' stop-color='%237c3aed'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='15' fill='%23081720'/%3E%3Cpath d='M16 14h32v7H25v8h20v7H25v8h23v7H16z' fill='url(%23g)'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lexend+Deca:wght@300;400;500;600;700&family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
@@ -12,10 +13,10 @@
 <style>
 /* ===== APP UI TOKENS (toolbar/sidebar/panels only) ===== */
 :root {
-  --text:#011a1e;--bg:#ecfafe;--primary:#15d3f9;--pri-dim:rgba(21,211,249,.13);
-  --secondary:#d079fb;--sec-dim:rgba(208,121,251,.13);--accent:#fa4ce6;--acc-dim:rgba(250,76,230,.13);
-  --surface:#fff;--s2:#f4fbfe;--s3:#e8f7fc;
-  --border:rgba(1,26,30,.09);--brd:rgba(1,26,30,.18);
+  --text:#132238;--muted:#607087;--bg:#eef2f7;--primary:#0b8ca5;--pri-dim:rgba(11,140,165,.11);
+  --secondary:#6750c7;--sec-dim:rgba(103,80,199,.12);--accent:#d94670;--acc-dim:rgba(217,70,112,.11);
+  --surface:#fff;--s2:#f6f8fb;--s3:#e9eef5;
+  --border:rgba(19,34,56,.09);--brd:rgba(19,34,56,.18);
   --sh0:0 1px 2px rgba(1,26,30,.05);--sh1:0 2px 6px rgba(1,26,30,.07),0 1px 2px rgba(1,26,30,.04);
   --sh2:0 4px 16px rgba(1,26,30,.08),0 2px 4px rgba(1,26,30,.04);
   --sh3:0 20px 60px rgba(1,26,30,.1),0 4px 12px rgba(1,26,30,.06);
@@ -25,9 +26,9 @@
   --sbw:228px;--pnw:304px;--tbh:58px;
 }
 [data-theme=dark]{
-  --text:#e1fafe;--bg:#010f13;--primary:#06c4ea;--pri-dim:rgba(6,196,234,.14);
-  --secondary:#5a0486;--sec-dim:rgba(90,4,134,.3);--accent:#b3059f;--acc-dim:rgba(179,5,159,.18);
-  --surface:#021820;--s2:#031d25;--s3:#052633;
+  --text:#e7edf7;--muted:#91a0b6;--bg:#0b111c;--primary:#37c2d9;--pri-dim:rgba(55,194,217,.14);
+  --secondary:#a99af4;--sec-dim:rgba(169,154,244,.14);--accent:#fb718f;--acc-dim:rgba(251,113,143,.14);
+  --surface:#121b29;--s2:#182334;--s3:#223047;
   --border:rgba(225,250,254,.08);--brd:rgba(225,250,254,.15);
   --sh0:0 1px 2px rgba(0,0,0,.25);--sh1:0 2px 6px rgba(0,0,0,.35);
   --sh2:0 4px 16px rgba(0,0,0,.45);--sh3:0 20px 60px rgba(0,0,0,.55),0 4px 12px rgba(0,0,0,.3);
@@ -44,16 +45,16 @@ input,textarea,select,button{font-family:inherit}button{cursor:pointer}a{text-de
 .workspace{display:flex;flex:1;overflow:hidden}
 
 /* ===== TOOLBAR ===== */
-.toolbar{height:var(--tbh);background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:2px;padding:0 12px;z-index:100;flex-shrink:0;box-shadow:var(--sh0)}
+.toolbar{height:var(--tbh);background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:2px;padding:0 14px;z-index:100;flex-shrink:0;box-shadow:var(--sh0)}
 .tb-brand{display:flex;align-items:center;gap:8px;margin-right:8px}
-.tb-logo{width:30px;height:30px;background:linear-gradient(135deg,var(--primary),var(--secondary));border-radius:var(--rsm);display:flex;align-items:center;justify-content:center;font-family:var(--fh);font-weight:700;font-size:11px;color:#010f13;flex-shrink:0}
+.tb-logo{width:32px;height:32px;background:#081720;border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:var(--fh);font-weight:700;font-size:12px;color:#fff;flex-shrink:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 5px 14px rgba(8,23,32,.18)}
 .tb-name{font-family:var(--fh);font-size:var(--tsm);font-weight:600;white-space:nowrap}
 .tb-div{width:1px;height:26px;background:var(--border);margin:0 4px;flex-shrink:0}
 .tb-group{display:flex;align-items:center;gap:1px}
 .tb-btn{display:flex;align-items:center;justify-content:center;gap:5px;padding:5px 8px;border:none;background:transparent;color:var(--text);border-radius:var(--rsm);font-size:var(--tsm);font-weight:500;transition:background .12s,color .12s;white-space:nowrap;flex-shrink:0}
 .tb-btn:hover{background:var(--s2)}.tb-btn.on{background:var(--pri-dim);color:var(--primary)}
 .tb-btn svg{width:15px;height:15px;flex-shrink:0}.tb-btn span{font-size:var(--txs)}.tb-spacer{flex:1}
-.tb-export{padding:6px 14px;font-size:var(--tsm);font-weight:600;background:var(--primary);border:none;border-radius:var(--rsm);color:#010f13;box-shadow:var(--sh0);transition:opacity .12s,transform .12s;white-space:nowrap}
+.tb-export{padding:7px 14px;font-size:var(--tsm);font-weight:650;background:linear-gradient(135deg,var(--primary),#31b7c7);border:none;border-radius:9px;color:#fff;box-shadow:0 5px 14px rgba(11,140,165,.2);transition:opacity .12s,transform .12s;white-space:nowrap}
 .tb-export:hover{opacity:.9;transform:translateY(-1px);box-shadow:var(--sh1)}
 /* Animated sun/moon theme toggle (single slider, embedded icons).
    Unchecked = light (sun shown, knob right); checked = dark (moon shown, knob left). */
@@ -65,10 +66,13 @@ input,textarea,select,button{font-family:inherit}button{cursor:pointer}a{text-de
 .tgl-cb:checked ~ .tgl-slot .tgl-btn{transform:translateX(0);background:#485367;box-shadow:inset 0 0 0 3px #fff}
 /* Icons fill the full inner height (top:0/bottom:0) and flex-center so
    they sit dead-centre vertically regardless of the slot's border. */
-.tgl-ico{position:absolute;top:0;bottom:0;width:16px;display:flex;align-items:center;justify-content:center;font-size:11px;line-height:1;pointer-events:none;transition:opacity .2s}
+.tgl-ico{position:absolute;top:0;bottom:0;width:16px;display:flex;align-items:center;justify-content:center;line-height:1;pointer-events:none;transition:opacity .2s}
+.tgl-ico svg{width:12px;height:12px;display:block;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tgl-sun{left:3px;opacity:1}
+.tgl-sun{color:#d87900}
 .tgl-cb:checked ~ .tgl-slot .tgl-sun{opacity:0}
 .tgl-moon{right:3px;opacity:0}
+.tgl-moon{color:#dbeafe}
 .tgl-cb:checked ~ .tgl-slot .tgl-moon{opacity:1}
 [data-tip]{position:relative}
 [data-tip]::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);font-size:11px;padding:4px 8px;border-radius:var(--rxs);white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .15s;z-index:500}
@@ -93,7 +97,7 @@ input,textarea,select,button{font-family:inherit}button{cursor:pointer}a{text-de
 .stat-lbl{font-size:9px;text-transform:uppercase;letter-spacing:.08em;opacity:.5;margin-top:2px}
 
 /* ===== EDITOR CANVAS ===== */
-.editor-area{flex:1;overflow:auto;background:var(--bg);padding:32px 24px}
+.editor-area{flex:1;overflow:auto;background:radial-gradient(circle at 50% 0,var(--s3),transparent 45%),var(--bg);padding:38px 28px 64px}
 
 /* ================================================================
    IEEE PAPER SHEET — TRUE TWO-COLUMN WYSIWYG
@@ -295,6 +299,9 @@ input,textarea,select,button{font-family:inherit}button{cursor:pointer}a{text-de
 .ieee-fig{margin:8pt auto;text-align:center;background:#fff;border:1px dashed transparent;border-radius:3px;padding:2px;transition:border-color .12s;break-inside:avoid;-webkit-column-break-inside:avoid}
 .ieee-fig.span2{column-span:all;-webkit-column-span:all;width:100%!important}
 .ieee-fig:hover{border-color:rgba(21,211,249,.3)}
+.fig-quick{position:absolute;right:4px;top:4px;display:flex;gap:2px;padding:3px;background:rgba(255,255,255,.96);border:1px solid rgba(0,0,0,.1);border-radius:7px;box-shadow:0 4px 14px rgba(0,0,0,.12);opacity:0;transform:translateY(-3px);pointer-events:none;transition:.15s;z-index:3}
+.ieee-fig{position:relative}.ieee-fig:hover .fig-quick,.ieee-fig:focus-within .fig-quick{opacity:1;transform:none;pointer-events:auto}
+.fig-qbtn{width:25px;height:25px;border:0;background:transparent;border-radius:5px;color:#324255;font:600 12px var(--fb);cursor:pointer}.fig-qbtn:hover{background:#e9f6f8;color:#08768a}.fig-qbtn.danger:hover{background:#fdebef;color:#c42c52}
 .ieee-fig img{max-width:100%;height:auto;display:block;margin:0 auto}
 .ieee-fig-cap{padding:4px 2px 2px;font-family:'Times New Roman',Times,serif;font-size:8pt;color:#000;text-align:justify;line-height:1.35;outline:none}
 .ieee-fig-cap::before{content:attr(data-lbl) '. ';font-weight:bold}
@@ -347,8 +354,9 @@ input,textarea,select,button{font-family:inherit}button{cursor:pointer}a{text-de
 .pn-content{flex:1;overflow-y:auto;padding:14px}
 .pn-tabpane{display:none}.pn-tabpane.on{display:block}
 .ref-cards{display:flex;flex-direction:column;gap:8px}
-.ref-card{background:var(--s2);border-radius:var(--r);padding:10px 12px;border:1px solid transparent;transition:border-color .12s}
+.ref-card{background:var(--s2);border-radius:var(--r);padding:10px 12px;border:1px solid transparent;transition:border-color .12s,transform .12s,opacity .12s}
 .ref-card:hover{border-color:var(--primary)}.ref-card.lit{border-color:var(--primary);background:var(--pri-dim)}
+.ref-card[draggable=true]{cursor:grab}.ref-card.dragging,.fig-card.dragging{opacity:.45;transform:scale(.98)}.ref-card.drag-over,.fig-card.drag-over{border-color:var(--primary);box-shadow:0 0 0 3px var(--pri-dim)}
 .rc-num{font-size:var(--txs);font-weight:700;color:var(--primary);margin-bottom:3px}
 .rc-title{font-size:var(--txs);font-weight:600;line-height:1.35;margin-bottom:2px}
 .rc-meta{font-size:10px;opacity:.55}
@@ -361,10 +369,11 @@ input,textarea,select,button{font-family:inherit}button{cursor:pointer}a{text-de
 .bibtex-wrap{border:1px solid var(--border);border-radius:var(--r);padding:10px;margin-bottom:10px}
 .bibtex-lbl{font-size:10px;font-weight:700;opacity:.5;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
 .fig-cards{display:flex;flex-direction:column;gap:8px}
-.fig-card{background:var(--s2);border-radius:var(--r);overflow:hidden;border:1px solid var(--border)}
+.fig-card{background:var(--s2);border-radius:var(--r);overflow:hidden;border:1px solid var(--border);transition:border-color .12s,transform .12s,opacity .12s}
 .fig-card img{width:100%;height:72px;object-fit:cover}
 .fig-card-b{padding:8px 10px}.fig-card-lbl{font-size:var(--txs);font-weight:700;color:var(--primary)}
 .fig-card-cap{font-size:10px;opacity:.6;margin-top:2px}
+.fig-card-actions{display:flex;gap:4px;margin-top:8px}.fig-card[draggable=true]{cursor:grab}.drag-hint{font-size:9px;color:var(--muted);margin:0 0 8px;display:flex;align-items:center;gap:5px}
 .exp-card{background:var(--s2);border-radius:var(--r);padding:14px;margin-bottom:10px}
 .exp-card p{font-size:var(--txs);opacity:.65;line-height:1.6;margin:6px 0 10px}
 
@@ -386,6 +395,7 @@ input,textarea,select,button{font-family:inherit}button{cursor:pointer}a{text-de
 .modal-x:hover{background:var(--acc-dim);color:var(--accent)}
 .modal-body{padding:20px 22px}
 .modal-foot{padding:14px 22px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px;position:sticky;bottom:0;background:var(--surface)}
+.shortcut-grid{display:grid;grid-template-columns:1fr auto;gap:0;border:1px solid var(--border);border-radius:var(--r);overflow:hidden}.shortcut-grid>div{padding:9px 12px;border-bottom:1px solid var(--border);font-size:var(--tsm)}.shortcut-grid>div:nth-last-child(-n+2){border-bottom:0}.shortcut-grid kbd{display:inline-flex;align-items:center;min-width:28px;justify-content:center;padding:3px 7px;border:1px solid var(--brd);border-bottom-width:2px;border-radius:6px;background:var(--s2);font:600 10px var(--fb);white-space:nowrap}.shortcut-grid .sc-key{text-align:right}.shortcut-note{font-size:11px;color:var(--muted);line-height:1.55;margin-bottom:12px}
 .fg{margin-bottom:14px}.fg:last-child{margin-bottom:0}
 .flbl{display:block;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;opacity:.6;margin-bottom:5px}
 .finput{width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:var(--rsm);background:var(--s2);color:var(--text);font-size:var(--tsm);outline:none;transition:border-color .12s,box-shadow .12s}
@@ -437,6 +447,7 @@ input,textarea,select,button{font-family:inherit}button{cursor:pointer}a{text-de
   .toolbar,.sidebar,.panel-right,.sec-ctrls,.btn-icon,.add-author-btn,
   .add-ref-btn,.rc-actions,.abstract-wc,.kw-x,.sb-btns,.stats-grid,
   .modal-ov,.toasts,.inline-tb,.bibtex-wrap{display:none!important}
+  .fig-quick{display:none!important}
   .workspace,.editor-area,.app{display:block!important;height:auto!important;overflow:visible!important}
   .editor-area{padding:0!important;background:#fff!important}
   .paper-sheet{box-shadow:none!important;border-radius:0!important;width:auto!important;max-width:none!important;min-height:0!important;padding:0!important}
@@ -465,7 +476,7 @@ input,textarea,select,button{font-family:inherit}button{cursor:pointer}a{text-de
   .kw-tag{color:#000!important;font-size:9pt!important;font-style:normal!important;font-weight:bold!important}
   .kw-input{display:none!important}
   /* Sections flow across columns/pages; only floats are kept intact */
-  .paper-section{break-inside:auto}
+  .paper-section{break-inside:auto;orphans:3;widows:3}
   .ieee-fig.span2,.ieee-tbl-wrap.span2{column-span:all!important;width:100%!important}
   .sec-hdr{position:relative!important;display:block!important;text-align:center!important;margin:10pt 0 4pt!important;text-indent:0!important}
   .sec-num{position:absolute!important;left:0!important;top:0!important}
@@ -481,7 +492,8 @@ input,textarea,select,button{font-family:inherit}button{cursor:pointer}a{text-de
   /* Citations */
   .cite{color:#000!important;vertical-align:baseline!important;font-size:10pt!important;font-weight:normal!important;background:none!important;text-decoration:none!important}
   /* Figures */
-  .ieee-fig{border:none!important;padding:0!important;break-inside:avoid}
+  .ieee-fig{border:none!important;padding:0!important;break-inside:avoid;page-break-inside:avoid!important;max-height:8.25in}
+  .ieee-fig img{max-height:7.65in!important;object-fit:contain}
   .ieee-fig-cap{font-size:8pt!important;color:#000!important}
   /* Tables */
   .ieee-tbl-wrap{break-inside:avoid}
@@ -498,8 +510,10 @@ input,textarea,select,button{font-family:inherit}button{cursor:pointer}a{text-de
   .refs-heading{font-family:'Times New Roman',serif!important;font-size:10pt!important;color:#000!important;font-variant:small-caps!important;font-weight:bold!important;text-align:center!important;text-transform:none!important;margin-bottom:6pt!important}
   .ref-item{font-size:8pt!important;color:#000!important;padding:0!important;margin-bottom:3pt!important;line-height:1.35!important;background:none!important;text-align:left!important}
   .ref-num{color:#000!important;font-weight:normal!important}
+  a{color:#000!important;text-decoration:none!important}.sec-hdr,.refs-heading{break-after:avoid-page!important}.ieee-fig-cap{orphans:2;widows:2}.ref-item{break-inside:avoid;page-break-inside:avoid}
   .empty-st{display:none!important}
 }
+@media(max-width:1260px){.toolbar{overflow-x:auto}.tb-name,.toolbar .tb-div:nth-of-type(n+4){display:none}}
 @media(max-width:1100px){.panel-right{display:none}}
 @media(max-width:800px){.sidebar{display:none}}
 </style>
@@ -542,11 +556,12 @@ input,textarea,select,button{font-family:inherit}button{cursor:pointer}a{text-de
   <div class="tb-div"></div>
   <span style="font-size:var(--txs);opacity:.5;white-space:nowrap" id="wcDisplay">0 words</span>
   <div class="tb-div"></div>
+  <button class="tb-btn" onclick="openShortcuts()" data-tip="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h.01M11 9h.01M15 9h.01M7 13h.01M11 13h6"/></svg></button>
   <label class="tgl" data-tip="Toggle dark mode">
     <input class="tgl-cb" id="themeCb" type="checkbox" onchange="toggleTheme()">
     <span class="tgl-slot">
-      <span class="tgl-ico tgl-sun">&#9728;&#65039;</span>
-      <span class="tgl-ico tgl-moon">&#127769;</span>
+      <span class="tgl-ico tgl-sun" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg></span>
+      <span class="tgl-ico tgl-moon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20.2 15.6A8.5 8.5 0 0 1 8.4 3.8 8.5 8.5 0 1 0 20.2 15.6Z"/></svg></span>
       <span class="tgl-btn"></span>
     </span>
   </label>
@@ -611,10 +626,10 @@ input,textarea,select,button{font-family:inherit}button{cursor:pointer}a{text-de
     <div class="pn-tabpane on" id="pane-refs">
       <button class="add-ref-btn" onclick="openRefModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:15px;height:15px"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Add Reference</button>
       <div class="bibtex-wrap"><div class="bibtex-lbl">Import BibTeX</div><textarea class="finput ta" id="bibtexIn" placeholder="Paste @article{...} entries" style="font-size:11px;font-family:monospace;min-height:70px;margin-top:5px;"></textarea><button class="btn-pri full" style="margin-top:6px;padding:7px;" onclick="parseBibtex()">Import</button></div>
-      <div style="font-size:10px;opacity:.5;margin-bottom:8px;line-height:1.5">Numbered [1],[2]&#8230; in order of first appearance, not alphabetically.</div>
+      <div class="drag-hint">☷ Drag references to reorder them. Every in-text citation is renumbered instantly.</div>
       <div class="ref-cards" id="refCards"></div>
     </div>
-    <div class="pn-tabpane" id="pane-figures"><div class="fig-cards" id="figCards"><div class="empty-st"><div class="empty-st-icon">&#128444;&#65039;</div><div class="empty-st-txt">No figures yet.</div></div></div></div>
+    <div class="pn-tabpane" id="pane-figures"><button class="add-ref-btn" onclick="openFigModal()">+ Add Figure</button><div class="drag-hint">☷ Drag cards to reorder figures; numbering updates automatically.</div><div class="fig-cards" id="figCards"><div class="empty-st"><div class="empty-st-icon">&#128444;&#65039;</div><div class="empty-st-txt">No figures yet.</div></div></div></div>
     <div class="pn-tabpane" id="pane-export">
       <div class="exp-card"><div class="sb-label">Project File (.ief)</div><p>Save your work as a structured <em>.ief</em> file and reopen it later to continue exactly where you left off.</p><button class="btn-pri full" onclick="saveIEF()" style="margin-bottom:7px">&#128190; Save Project</button><button class="btn-sec full" onclick="openIEF()">&#128193; Open Project</button></div>
       <div class="exp-card"><div class="sb-label">PDF Export</div><p>Exports as IEEE two-column (Times New Roman 10pt body, 8pt refs, 0.75&#8221;/0.625&#8221; margins). Choose <em>Save as PDF</em>.</p><button class="btn-pri full" onclick="exportPDF()">&#128196; Export PDF</button></div>
@@ -671,7 +686,7 @@ input,textarea,select,button{font-family:inherit}button{cursor:pointer}a{text-de
 <div class="modal-ov" id="citeModal"><div class="modal" style="max-width:440px">
   <div class="modal-hdr"><div class="modal-title">Insert Citation</div><button class="modal-x" onclick="closeModal('citeModal')">&#10005;</button></div>
   <div class="modal-body">
-    <div style="font-size:10px;opacity:.6;margin-bottom:8px">Citations are numbered [1],[2]&#8230; in order of first appearance in the text.</div>
+    <div style="font-size:10px;opacity:.6;margin-bottom:8px">Citations use the current reference-list order. Reordering a reference updates every matching [n].</div>
     <input class="finput" id="citeSearch" placeholder="Search by title or author&#8230;" oninput="renderCiteList()" style="margin-bottom:10px">
     <div class="cite-list" id="citeList"></div>
     <div style="margin-top:12px;border-top:1px solid var(--border);padding-top:12px"><button class="btn-sec full" onclick="closeModal('citeModal');openRefModal()">+ Add New Reference</button></div>
@@ -683,6 +698,7 @@ input,textarea,select,button{font-family:inherit}button{cursor:pointer}a{text-de
   <div class="modal-body">
     <div class="upload-area" id="figUpload" onclick="document.getElementById('figFileIn').click()" ondrop="handleFigDrop(event)" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')"><div class="upload-icon">&#128444;&#65039;</div><div class="upload-txt">Click or drag &amp; drop image here</div><div style="font-size:10px;opacity:.4;margin-top:5px">PNG, JPG, GIF, SVG, WebP</div></div>
     <input type="file" id="figFileIn" accept="image/*" style="display:none" onchange="handleFigFile(event)">
+    <input type="file" id="figReplaceIn" accept="image/*" style="display:none" onchange="handleFigReplacement(event)">
     <input type="file" id="iefFileIn" accept=".ief,application/json" style="display:none" onchange="handleIEFFile(event)">
     <div id="figPreviewArea" style="display:none;margin-top:12px">
       <img id="figPreviewImg" style="max-width:100%;border-radius:var(--rsm);margin-bottom:10px;max-height:200px;object-fit:contain;width:100%">
@@ -692,6 +708,24 @@ input,textarea,select,button{font-family:inherit}button{cursor:pointer}a{text-de
     </div>
   </div>
   <div class="modal-foot"><button class="btn-sec" onclick="closeModal('figModal')">Cancel</button><button class="btn-pri" id="insertFigBtn" onclick="insertFig()" disabled>Insert Figure</button></div>
+</div></div>
+<!-- SHORTCUTS -->
+<div class="modal-ov" id="shortcutsModal"><div class="modal" style="max-width:470px">
+  <div class="modal-hdr"><div class="modal-title">Keyboard shortcuts</div><button class="modal-x" onclick="closeModal('shortcutsModal')">&#10005;</button></div>
+  <div class="modal-body">
+    <p class="shortcut-note">Use <strong>⌘</strong> on macOS or <strong>Ctrl</strong> on Windows and Linux. Shortcuts work anywhere outside form fields.</p>
+    <div class="shortcut-grid">
+      <div>Save project</div><div class="sc-key"><kbd>⌘ / Ctrl</kbd> + <kbd>S</kbd></div>
+      <div>Open project</div><div class="sc-key"><kbd>⌘ / Ctrl</kbd> + <kbd>O</kbd></div>
+      <div>Export / print</div><div class="sc-key"><kbd>⌘ / Ctrl</kbd> + <kbd>P</kbd></div>
+      <div>Insert citation</div><div class="sc-key"><kbd>⌘ / Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>K</kbd></div>
+      <div>Insert figure</div><div class="sc-key"><kbd>⌘ / Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>F</kbd></div>
+      <div>Add reference</div><div class="sc-key"><kbd>⌘ / Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>R</kbd></div>
+      <div>Add section</div><div class="sc-key"><kbd>⌘ / Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd></div>
+      <div>Show this guide</div><div class="sc-key"><kbd>?</kbd></div>
+    </div>
+  </div>
+  <div class="modal-foot"><button class="btn-pri" onclick="closeModal('shortcutsModal')">Got it</button></div>
 </div></div>
 <!-- TABLE MODAL -->
 <div class="modal-ov" id="tableModal"><div class="modal" style="max-width:460px">
@@ -880,7 +914,20 @@ function onSelChange(){setTimeout(()=>{const sel=window.getSelection();if(sel&&s
 function onEditorSel(){onSelChange();}
 function showInlineTb(r){const tb=document.getElementById('inlineTb');const rect=r.getBoundingClientRect();tb.style.top=(rect.top-46)+'px';tb.style.left=(rect.left+rect.width/2-80)+'px';tb.classList.add('show');}
 function hideInlineTb(){document.getElementById('inlineTb').classList.remove('show');}
-function globalKeys(e){if((e.ctrlKey||e.metaKey)&&e.key==='s'){e.preventDefault();saveIEF();}if((e.ctrlKey||e.metaKey)&&e.key==='o'){e.preventDefault();openIEF();}if((e.ctrlKey||e.metaKey)&&e.key==='p'){e.preventDefault();exportPDF();}if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key==='y'){e.preventDefault();doRedo();}if(e.key==='Escape')document.querySelectorAll('.modal-ov.open').forEach(m=>m.classList.remove('open'));}
+function openShortcuts(){openModal('shortcutsModal');}
+function globalKeys(e){
+  const mod=e.ctrlKey||e.metaKey,key=e.key.toLowerCase(),typing=/INPUT|TEXTAREA|SELECT/.test(e.target.tagName);
+  if(mod&&!e.shiftKey&&key==='s'){e.preventDefault();saveIEF();return;}
+  if(mod&&!e.shiftKey&&key==='o'){e.preventDefault();openIEF();return;}
+  if(mod&&!e.shiftKey&&key==='p'){e.preventDefault();exportPDF();return;}
+  if(mod&&!e.shiftKey&&key==='y'){e.preventDefault();doRedo();return;}
+  if(mod&&e.shiftKey&&key==='k'){e.preventDefault();openCitePicker();return;}
+  if(mod&&e.shiftKey&&key==='f'){e.preventDefault();openFigModal();return;}
+  if(mod&&e.shiftKey&&key==='r'){e.preventDefault();openRefModal();return;}
+  if(mod&&e.shiftKey&&key==='s'){e.preventDefault();addSection();return;}
+  if(e.key==='?'&&!typing&&!e.target.isContentEditable){e.preventDefault();openShortcuts();return;}
+  if(e.key==='Escape'){document.querySelectorAll('.modal-ov.open').forEach(m=>m.classList.remove('open'));hideTblTb();}
+}
 
 const REF_TEMPLATES={
   journal:`<div class="fg"><label class="flbl">Journal Name</label><input class="finput" id="rfJournal" placeholder="IEEE Trans. Neural Netw. Learn. Syst." oninput="updateRefPreview()"></div><div class="frow"><div class="fg"><label class="flbl">Volume</label><input class="finput" id="rfVol" placeholder="10" oninput="updateRefPreview()"></div><div class="fg"><label class="flbl">Number</label><input class="finput" id="rfNum" placeholder="3" oninput="updateRefPreview()"></div></div><div class="frow"><div class="fg"><label class="flbl">Pages</label><input class="finput" id="rfPages" placeholder="123&#8211;134" oninput="updateRefPreview()"></div><div class="fg"><label class="flbl">Month (opt.)</label><input class="finput" id="rfMonth" placeholder="Jan." oninput="updateRefPreview()"></div></div>`,
@@ -917,6 +964,11 @@ function deleteRef(id){S.refs=S.refs.filter(r=>r.id!==id);renderRefs();updateCit
 /* Reorder references — because citations are numbered by array position,
    moving a reference renumbers it and every in-text [n] citation to match. */
 function moveRef(id,dir){const i=S.refs.findIndex(r=>r.id===id);if(i<0)return;const j=dir==='up'?i-1:i+1;if(j<0||j>=S.refs.length)return;[S.refs[i],S.refs[j]]=[S.refs[j],S.refs[i]];renderRefs();updateCiteNums();updateStats();markDirty();hlRef(id);}
+let draggedRefId=null;
+function refDragStart(e,id){draggedRefId=id;e.currentTarget.classList.add('dragging');e.dataTransfer.effectAllowed='move';}
+function refDragOver(e){e.preventDefault();e.currentTarget.classList.add('drag-over');e.dataTransfer.dropEffect='move';}
+function refDragLeave(e){e.currentTarget.classList.remove('drag-over');}
+function refDrop(e,targetId){e.preventDefault();document.querySelectorAll('.ref-card').forEach(c=>c.classList.remove('drag-over','dragging'));if(!draggedRefId||draggedRefId===targetId)return;const from=S.refs.findIndex(r=>r.id===draggedRefId),to=S.refs.findIndex(r=>r.id===targetId);if(from<0||to<0)return;const [moved]=S.refs.splice(from,1);S.refs.splice(to,0,moved);draggedRefId=null;renderRefs();updateCiteNums();markDirty();toast('References reordered and citations renumbered.');}
 function getRefIdx(id){return S.refs.findIndex(r=>r.id===id)+1;}
 function renderRefs(){
   const list=document.getElementById('refsList'),cards=document.getElementById('refCards');
@@ -925,7 +977,7 @@ function renderRefs(){
   S.refs.forEach((ref,i)=>{
     const num=i+1,fmtd=fmtRefStr(ref.type,ref.authors,ref.title,ref,ref.year,ref.doi);
     const item=document.createElement('div');item.className='ref-item';item.id='rdisp-'+ref.id;item.dataset.rid=ref.id;item.innerHTML=`<span class="ref-num">[${num}]</span><span>${fmtd}</span>`;item.addEventListener('click',()=>hlCites(ref.id));list.appendChild(item);
-    const card=document.createElement('div');card.className='ref-card';card.id='rcard-'+ref.id;const shortAu=ref.authors?.[0]?ref.authors[0]+(ref.authors.length>1?' et al.':''):'&#8212;';const upDis=i===0?'disabled style="opacity:.35;cursor:default"':'';const downDis=i===S.refs.length-1?'disabled style="opacity:.35;cursor:default"':'';card.innerHTML=`<div class="rc-num">[${num}]</div><div class="rc-title">${ref.title}</div><div class="rc-meta">${shortAu} &middot; ${ref.year||'&#8212;'} &middot; ${ref.type}</div><div class="rc-actions"><button class="rc-btn" ${upDis} onclick="moveRef('${ref.id}','up')" data-tip="Move up">&#8593;</button><button class="rc-btn" ${downDis} onclick="moveRef('${ref.id}','down')" data-tip="Move down">&#8595;</button><button class="rc-btn" onclick="insertCiteById('${ref.id}')">Cite</button><button class="rc-btn" onclick="openRefModal('${ref.id}')">Edit</button><button class="rc-btn del" onclick="deleteRef('${ref.id}')">Remove</button></div>`;cards.appendChild(card);
+    const card=document.createElement('div');card.className='ref-card';card.id='rcard-'+ref.id;card.draggable=true;card.ondragstart=e=>refDragStart(e,ref.id);card.ondragover=refDragOver;card.ondragleave=refDragLeave;card.ondrop=e=>refDrop(e,ref.id);card.ondragend=()=>{draggedRefId=null;document.querySelectorAll('.ref-card').forEach(c=>c.classList.remove('drag-over','dragging'));};const shortAu=ref.authors?.[0]?ref.authors[0]+(ref.authors.length>1?' et al.':''):'&#8212;';const upDis=i===0?'disabled style="opacity:.35;cursor:default"':'';const downDis=i===S.refs.length-1?'disabled style="opacity:.35;cursor:default"':'';card.innerHTML=`<div class="rc-num">☷ &nbsp;[${num}]</div><div class="rc-title">${ref.title}</div><div class="rc-meta">${shortAu} &middot; ${ref.year||'&#8212;'} &middot; ${ref.type}</div><div class="rc-actions"><button class="rc-btn" ${upDis} onclick="moveRef('${ref.id}','up')" data-tip="Move up" aria-label="Move reference up">&#8593;</button><button class="rc-btn" ${downDis} onclick="moveRef('${ref.id}','down')" data-tip="Move down" aria-label="Move reference down">&#8595;</button><button class="rc-btn" onclick="insertCiteById('${ref.id}')">Cite</button><button class="rc-btn" onclick="openRefModal('${ref.id}')">Edit</button><button class="rc-btn del" onclick="deleteRef('${ref.id}')">Remove</button></div>`;cards.appendChild(card);
   });
 }
 function saveRange(){const sel=window.getSelection();if(sel?.rangeCount>0)S.savedRange=sel.getRangeAt(0).cloneRange();}
@@ -943,7 +995,7 @@ function hlCites(refId){document.querySelectorAll('.cite.lit').forEach(e=>e.clas
 
 function parseBibtex(){const raw=document.getElementById('bibtexIn').value.trim();if(!raw)return;let count=0;raw.split(/(?=@)/g).filter(e=>e.trim().startsWith('@')).forEach(entry=>{try{const tm=entry.match(/@(\w+)\s*\{/i);if(!tm)return;const bibType=tm[1].toLowerCase();const fields={};const fr=/(\w+)\s*=\s*[\{"]([^}"]+?)[\}"]/g;let m;while((m=fr.exec(entry))!==null)fields[m[1].toLowerCase()]=m[2].trim().replace(/\s+/g,' ');const typeMap={article:'journal',inproceedings:'conference',proceedings:'conference',book:'book',misc:'website',phdthesis:'thesis',mastersthesis:'thesis',techreport:'techreport'};const type=typeMap[bibType]||'journal';const authors=(fields.author||'').split(/\s+and\s+/i).map(a=>{const p=a.split(',');if(p.length>=2){const fn=p[1].trim().split(' ').map(n=>n[0]+'.').join(' ');return`${fn} ${p[0].trim()}`;}return a.trim();}).filter(Boolean);const ref={id:uid(),type,authors,title:fields.title||'',year:fields.year||'',doi:fields.doi||''};if(type==='journal'){ref.journal=fields.journal||'';ref.vol=fields.volume||'';ref.num=fields.number||'';ref.pages=fields.pages||'';ref.month=fields.month||'';}else if(type==='conference'){ref.conf=fields.booktitle||'';ref.loc=fields.address||'';ref.pages=fields.pages||'';}else if(type==='book'){ref.pub=fields.publisher||'';ref.loc=fields.address||'';ref.ed=fields.edition||'';}else if(type==='thesis'){ref.deg=bibType==='mastersthesis'?'M.S.':'Ph.D.';ref.univ=fields.school||'';ref.loc=fields.address||'';ref.dept=fields.department||'';}else if(type==='techreport'){ref.inst=fields.institution||'';ref.repno=fields.number||'';ref.loc=fields.address||'';}S.refs.push(ref);count++;}catch(err){}});renderRefs();updateCiteNums();updateStats();if(count>0){toast(`Imported ${count} reference${count>1?'s':''}!`);document.getElementById('bibtexIn').value='';}else toast('No valid BibTeX entries found.','err');}
 
-let pendingFigSrc=null,figCount=0;
+let pendingFigSrc=null,figCount=0,replaceFigId=null,draggedFigId=null;
 function openFigModal(){saveRange();pendingFigSrc=null;document.getElementById('figPreviewArea').style.display='none';document.getElementById('figUpload').style.display='';document.getElementById('figCaption').value='';document.getElementById('insertFigBtn').disabled=true;openModal('figModal');}
 function handleFigFile(e){const f=e.target.files[0];if(f)loadFig(f);}
 function handleFigDrop(e){e.preventDefault();e.currentTarget.classList.remove('drag');const f=e.dataTransfer.files[0];if(f)loadFig(f);}
@@ -951,9 +1003,23 @@ function loadFig(file){const r=new FileReader();r.onload=e=>{pendingFigSrc=e.tar
 /* Insert a full-width block as the first child of the two-column body so
    it renders directly under the author block, spanning both columns. */
 function insertAtTop(html){const body=document.querySelector('.paper-body');if(!body)return;const tmp=document.createElement('div');tmp.innerHTML=html;const ref=body.firstChild;[...tmp.childNodes].forEach(n=>body.insertBefore(n,ref));}
-function doInsertFigSrc(src,caption,width,placement='cursor'){figCount++;const id=uid(),label='Fig. '+figCount;S.figs.push({id,src,caption,num:figCount,label});const top=placement==='top';const span=top||width==='span2';const cls=span?'ieee-fig span2':'ieee-fig';const w=span?'100%':width;const html=`<div class="${cls}" data-fid="${id}" contenteditable="false" style="width:${w};max-width:100%"><img src="${src}" alt="${label}" draggable="false" style="max-width:100%"><div class="ieee-fig-cap" data-lbl="${label}" contenteditable="true">${caption}</div></div><br>`;if(top){insertAtTop(html);}else{restoreRange();const sel=window.getSelection();let ok=false;if(sel?.rangeCount>0){const node=sel.getRangeAt(0).commonAncestorContainer;const ed=(node.nodeType===1?node:node.parentElement)?.closest('[contenteditable="true"]');if(ed){sel.getRangeAt(0).collapse(true);document.execCommand('insertHTML',false,html);ok=true;}}if(!ok){const secs=document.querySelectorAll('.sec-body');if(secs.length>0)secs[secs.length-1].innerHTML+=html;}}renderFigsPanel();updateStats();markDirty();toast(`${label} inserted!`);}
+function figQuickHTML(id){return `<div class="fig-quick" contenteditable="false"><button class="fig-qbtn" onclick="moveFigure('${id}','up')" title="Move earlier" aria-label="Move figure earlier">↑</button><button class="fig-qbtn" onclick="moveFigure('${id}','down')" title="Move later" aria-label="Move figure later">↓</button><button class="fig-qbtn" onclick="replaceFigure('${id}')" title="Replace image" aria-label="Replace figure image">↻</button><button class="fig-qbtn danger" onclick="deleteFigure('${id}')" title="Delete figure" aria-label="Delete figure">×</button></div>`;}
+function doInsertFigSrc(src,caption,width,placement='cursor'){figCount++;const id=uid(),label='Fig. '+figCount;S.figs.push({id,src,caption,num:figCount,label});const top=placement==='top';const span=top||width==='span2';const cls=span?'ieee-fig span2':'ieee-fig';const w=span?'100%':width;const html=`<div class="${cls}" data-fid="${id}" contenteditable="false" style="width:${w};max-width:100%">${figQuickHTML(id)}<img src="${src}" alt="${label}" draggable="false" style="max-width:100%"><div class="ieee-fig-cap" data-lbl="${label}" contenteditable="true">${caption}</div></div><br>`;if(top){insertAtTop(html);}else{restoreRange();const sel=window.getSelection();let ok=false;if(sel?.rangeCount>0){const node=sel.getRangeAt(0).commonAncestorContainer;const ed=(node.nodeType===1?node:node.parentElement)?.closest('[contenteditable="true"]');if(ed){sel.getRangeAt(0).collapse(true);document.execCommand('insertHTML',false,html);ok=true;}}if(!ok){const secs=document.querySelectorAll('.sec-body');if(secs.length>0)secs[secs.length-1].innerHTML+=html;}}renumberFigures();updateStats();markDirty();toast(`${label} inserted!`);}
 function insertFig(){if(!pendingFigSrc)return;doInsertFigSrc(pendingFigSrc,document.getElementById('figCaption').value.trim()||'Figure caption.',document.getElementById('figWidth').value,document.getElementById('figPlacement').value);closeModal('figModal');}
-function renderFigsPanel(){const panel=document.getElementById('figCards');panel.innerHTML='';if(!S.figs.length){panel.innerHTML='<div class="empty-st"><div class="empty-st-icon">&#128444;&#65039;</div><div class="empty-st-txt">No figures yet.</div></div>';return;}S.figs.forEach(fig=>{const c=document.createElement('div');c.className='fig-card';c.innerHTML=`<img src="${fig.src}" alt="${fig.label}"><div class="fig-card-b"><div class="fig-card-lbl">${fig.label}</div><div class="fig-card-cap">${fig.caption||'No caption'}</div></div>`;panel.appendChild(c);});}
+function renumberFigures(){
+  const nodes=[...document.querySelectorAll('.ieee-fig[data-fid]')],byId=new Map(S.figs.map(f=>[f.id,f]));
+  S.figs=nodes.map((el,i)=>{const id=el.dataset.fid;let f=byId.get(id)||{id,src:el.querySelector('img')?.src||'',caption:''};const label='Fig. '+(i+1),cap=el.querySelector('.ieee-fig-cap'),img=el.querySelector('img');f.num=i+1;f.label=label;f.src=img?.src||f.src;f.caption=cap?.textContent.trim()||f.caption||'';if(cap)cap.dataset.lbl=label;if(img)img.alt=label;if(!el.querySelector('.fig-quick'))el.insertAdjacentHTML('afterbegin',figQuickHTML(id));return f;});
+  figCount=S.figs.length;renderFigsPanel();updateStats();markDirty();
+}
+function moveFigure(id,dir){const figs=[...document.querySelectorAll('.ieee-fig[data-fid]')],i=figs.findIndex(f=>f.dataset.fid===id),j=dir==='up'?i-1:i+1;if(i<0||j<0||j>=figs.length)return;const a=figs[i],b=figs[j],mark=document.createComment('fig-move');a.replaceWith(mark);b.replaceWith(a);mark.replaceWith(b);renumberFigures();toast('Figures reordered and renumbered.');}
+function reorderFigure(id,targetId){if(id===targetId)return;const a=document.querySelector(`.ieee-fig[data-fid="${id}"]`),b=document.querySelector(`.ieee-fig[data-fid="${targetId}"]`);if(!a||!b)return;b.parentNode.insertBefore(a,b);renumberFigures();toast('Figures reordered and renumbered.');}
+function deleteFigure(id){const el=document.querySelector(`.ieee-fig[data-fid="${id}"]`);if(!el)return;if(!confirm('Delete this figure? Remaining figures will be renumbered.'))return;const next=el.nextSibling;el.remove();if(next&&next.nodeName==='BR')next.remove();S.figs=S.figs.filter(f=>f.id!==id);renumberFigures();toast('Figure deleted; numbering updated.','inf');}
+function replaceFigure(id){replaceFigId=id;const input=document.getElementById('figReplaceIn');input.value='';input.click();}
+function handleFigReplacement(e){const file=e.target.files[0],id=replaceFigId;replaceFigId=null;if(!file||!id)return;const r=new FileReader();r.onload=ev=>{const src=ev.target.result,el=document.querySelector(`.ieee-fig[data-fid="${id}"]`),fig=S.figs.find(f=>f.id===id);if(el?.querySelector('img'))el.querySelector('img').src=src;if(fig)fig.src=src;renderFigsPanel();markDirty();toast('Figure image replaced.');};r.readAsDataURL(file);}
+function figDragStart(e,id){draggedFigId=id;e.currentTarget.classList.add('dragging');e.dataTransfer.effectAllowed='move';}
+function figDrop(e,targetId){e.preventDefault();document.querySelectorAll('.fig-card').forEach(c=>c.classList.remove('drag-over','dragging'));const id=draggedFigId;draggedFigId=null;if(id)reorderFigure(id,targetId);}
+function renderFigsPanel(){const panel=document.getElementById('figCards');panel.innerHTML='';if(!S.figs.length){panel.innerHTML='<div class="empty-st"><div class="empty-st-icon">&#128444;&#65039;</div><div class="empty-st-txt">No figures yet.</div></div>';return;}S.figs.forEach((fig,i)=>{const c=document.createElement('div');c.className='fig-card';c.draggable=true;c.ondragstart=e=>figDragStart(e,fig.id);c.ondragover=e=>{e.preventDefault();c.classList.add('drag-over');};c.ondragleave=()=>c.classList.remove('drag-over');c.ondrop=e=>figDrop(e,fig.id);c.ondragend=()=>{draggedFigId=null;document.querySelectorAll('.fig-card').forEach(x=>x.classList.remove('drag-over','dragging'));};const upDis=i===0?'disabled style="opacity:.35"':'',downDis=i===S.figs.length-1?'disabled style="opacity:.35"':'';c.innerHTML=`<img src="${fig.src}" alt="${fig.label}"><div class="fig-card-b"><div class="fig-card-lbl">☷ &nbsp;${fig.label}</div><div class="fig-card-cap">${fig.caption||'No caption'}</div><div class="fig-card-actions"><button class="rc-btn" ${upDis} onclick="moveFigure('${fig.id}','up')" aria-label="Move figure up">↑</button><button class="rc-btn" ${downDis} onclick="moveFigure('${fig.id}','down')" aria-label="Move figure down">↓</button><button class="rc-btn" onclick="replaceFigure('${fig.id}')">Replace</button><button class="rc-btn del" onclick="deleteFigure('${fig.id}')">Delete</button></div></div>`;panel.appendChild(c);});}
+document.addEventListener('input',e=>{const cap=e.target.closest?.('.ieee-fig-cap');if(!cap)return;const fig=S.figs.find(f=>f.id===cap.closest('.ieee-fig')?.dataset.fid);if(fig){fig.caption=cap.textContent.trim();renderFigsPanel();}});
 
 function openTableModal(){saveRange();openModal('tableModal');}
 function insertTable(){const rows=parseInt(document.getElementById('tblRows').value)||3,cols=parseInt(document.getElementById('tblCols').value)||3;const cap=document.getElementById('tblCaption').value.trim(),hStr=document.getElementById('tblHeaders').value.trim();const headers=hStr?hStr.split(',').map(h=>h.trim()):[];S.tableCount++;const lbl='Table '+toRoman(S.tableCount);const ths=Array.from({length:cols},(_,i)=>`<th contenteditable="true">${headers[i]||'Column '+(i+1)}</th>`).join('');const tds=Array.from({length:cols},()=>'<td contenteditable="true">&#8212;</td>').join('');const trows=Array.from({length:rows},()=>`<tr>${tds}</tr>`).join('');const wsel=document.getElementById('tblWidth')?.value||'single';const psel=document.getElementById('tblPlacement')?.value||'cursor';const top=psel==='top';const span=top||wsel==='span2';const wrapCls=span?'ieee-tbl-wrap span2':'ieee-tbl-wrap';const html=`<div class="${wrapCls}" contenteditable="false"><div class="ieee-tbl-cap" contenteditable="true">${lbl}${cap?'. '+cap:''}</div><table class="ieee-tbl"><tbody><tr>${ths}</tr>${trows}</tbody></table></div><br>`;if(top){insertAtTop(html);}else{restoreRange();const sel=window.getSelection();let ok=false;if(sel?.rangeCount>0){const node=sel.getRangeAt(0).commonAncestorContainer;const ed=(node.nodeType===1?node:node.parentElement)?.closest('[contenteditable="true"]');if(ed){document.execCommand('insertHTML',false,html);ok=true;}}if(!ok){const secs=document.querySelectorAll('.sec-body');if(secs.length>0)secs[secs.length-1].innerHTML+=html;}}closeModal('tableModal');updateStats();markDirty();toast(`${lbl} inserted!`);}
@@ -992,7 +1058,14 @@ function openModal(id){document.getElementById(id).classList.add('open');}
 function closeModal(id){document.getElementById(id).classList.remove('open');}
 document.querySelectorAll('.modal-ov').forEach(ov=>{ov.addEventListener('click',e=>{if(e.target===ov)ov.classList.remove('open');});});
 
-function exportPDF(){toast('Opening print dialog \u2014 choose \u201CSave as PDF\u201D','inf');setTimeout(()=>window.print(),600);}
+function renumberPaperObjects(){
+  renumberFigures();
+  document.querySelectorAll('.ieee-tbl-cap').forEach((cap,i)=>{cap.innerHTML=cap.innerHTML.replace(/^Table\s+(?:[IVXLCDM]+|\d+)\.?\s*/i,`Table ${toRoman(i+1)}. `);});
+  document.querySelectorAll('.ieee-eq-num').forEach((n,i)=>n.textContent=`(${i+1})`);
+  S.tableCount=document.querySelectorAll('.ieee-tbl').length;S.eqCount=document.querySelectorAll('.ieee-eq').length;
+}
+window.addEventListener('beforeprint',renumberPaperObjects);
+function exportPDF(){renumberPaperObjects();toast('Print layout prepared \u2014 choose \u201CSave as PDF\u201D','inf');setTimeout(()=>window.print(),450);}
 function exportHTML(){const state={theme:document.documentElement.getAttribute('data-theme'),refs:S.refs,figs:S.figs,keywords:[...keywords]};let html=document.documentElement.outerHTML;const inject=`<script>window.__SAVED_STATE__=${JSON.stringify(state)}<\/script>`;html=html.replace('</body>',inject+'</body>');const blob=new Blob([html],{type:'text/html'}),url=URL.createObjectURL(blob);const a=document.createElement('a'),title=document.getElementById('paperTitle').value||'ieee-paper';a.href=url;a.download=title.toLowerCase().replace(/\s+/g,'-').slice(0,40)+'.html';a.click();URL.revokeObjectURL(url);toast('Paper saved!');}
 /* ===== PROJECT SAVE / OPEN (.ief — structured JSON) =====
    A .ief file is plain JSON that captures every part of the document
@@ -1048,9 +1121,9 @@ function loadProject(data){
   if(!document.querySelector('.paper-section'))addSection('Introduction');
   renumberSections();
   S.refs=Array.isArray(data.refs)?data.refs:[];renderRefs();updateCiteNums();
-  S.figs=Array.isArray(data.figs)?data.figs:[];renderFigsPanel();
+  S.figs=Array.isArray(data.figs)?data.figs:[];
   const c=data.counters||{};S.tableCount=c.table||0;S.eqCount=c.eq||0;figCount=(c.fig!=null?c.fig:S.figs.length);
-  updateOutline();updateStats();
+  renumberPaperObjects();updateOutline();updateStats();docDirty=false;
   toast('Project opened');
 }
 /* ===== REALTIME AUTOSAVE =====
