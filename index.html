@@ -660,6 +660,21 @@ input,textarea,select,button{font-family:inherit}button{cursor:pointer}a{text-de
 .ieee-tbl .tbl-rot{display:inline-block;writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;text-align:left}
 .ieee-tbl .tbl-rot.cw{transform:none}
 .ieee-tbl:has(tr>:nth-child(7)) th,.ieee-tbl:has(tr>:nth-child(7)) td{padding-left:2.5pt;padding-right:2.5pt}
+
+/* Submission checks, writing review, version history */
+.anon-note{display:none;text-align:center;font-family:'Times New Roman',Times,serif;font-size:11pt;color:#000;margin:6pt 0}
+.paper-sheet.anon .anon-note{display:block}
+.paper-sheet.anon .authors-list,.paper-sheet.anon .add-author-btn,.paper-sheet.anon [data-anonhide]{display:none!important}
+.chk-opt{display:flex;gap:8px;align-items:flex-start;font-size:11px;line-height:1.5;margin:6px 0 10px;cursor:pointer}
+.chk-opt input{margin-top:2px;flex-shrink:0}
+.chk.rev .chk-ico{border-color:#c77700;color:#c77700}
+.chk.rev .chk-detail{overflow-wrap:anywhere}
+.rev-n{color:var(--muted);font-weight:600}
+.rev-btns{display:flex;gap:4px;margin-top:5px}
+.doi-row{display:flex;gap:6px;align-items:center}.doi-row .rc-btn{flex-shrink:0;white-space:nowrap}
+.ver-row{display:flex;align-items:center;gap:6px;padding:8px 0;border-bottom:1px solid var(--border)}
+.ver-info{flex:1;min-width:0;overflow-wrap:anywhere}
+.ver-row .rc-btn{flex-shrink:0}
 </style>
 </head>
 <body>
@@ -746,6 +761,7 @@ input,textarea,select,button{font-family:inherit}button{cursor:pointer}a{text-de
       <textarea class="paper-title-ta" id="paperTitle" placeholder="Paper Title" aria-label="Paper title" rows="2" oninput="autoResize(this)"></textarea>
       <div class="authors-area">
         <div class="authors-list" id="authorsList"></div>
+        <div class="anon-note">Anonymous Author(s)</div>
         <button class="add-author-btn" onclick="addAuthor()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:11px;height:11px"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Add Author</button>
       </div>
     </div>
@@ -788,13 +804,20 @@ input,textarea,select,button{font-family:inherit}button{cursor:pointer}a{text-de
     <div class="pn-tabpane" id="pane-check">
       <div id="checkSummary" role="status"></div><div class="chk-bar"><i id="checkBar"></i></div>
       <ul class="chk-list" id="checkList"></ul>
-      <div class="fg" style="margin-top:14px"><label class="flbl" for="pageLimitIn">Page limit (optional, from your venue)</label><input class="finput" id="pageLimitIn" type="number" min="1" step="1" placeholder="e.g. 6" oninput="setPageLimit(this.value)"></div>
+      <div class="chk-group">Submission settings</div>
+      <label class="chk-opt"><input type="checkbox" id="anonIn" onchange="setAnonymous(this.checked)"><span><b>Double-blind review copy</b><br>Hides authors and acknowledgments (also in PDF and HTML export) and looks for identity leaks. Your .ief file keeps everything.</span></label>
+      <div class="frow"><div class="fg"><label class="flbl" for="pageLimitIn">Total page limit</label><input class="finput" id="pageLimitIn" type="number" min="1" step="1" placeholder="e.g. 6" oninput="setPageLimit(this.value)"></div><div class="fg"><label class="flbl" for="contentLimitIn">Before references</label><input class="finput" id="contentLimitIn" type="number" min="1" step="1" placeholder="optional" oninput="setContentLimit(this.value)"></div></div>
+      <button class="rc-btn" onclick="useVisLimits()" title="IEEE VIS 2026 full papers: 9 pages of content plus 2 for references and back matter">Use IEEE VIS 2026 limits (9 + 2)</button>
+      <div class="chk-group">Writing review</div>
+      <div class="chk-detail" id="reviewSummary" role="status"></div><ul class="chk-list" id="reviewList"></ul>
+      <button class="btn-sec full" id="reviewReset" onclick="resetIgnored()" style="display:none;margin-top:8px">Show ignored suggestions</button>
     </div>
     <div class="pn-tabpane" id="pane-export">
       <div class="exp-card"><div class="sb-label">Project File (.ief)</div><p>Save your work as a structured <em>.ief</em> file and reopen it later to continue exactly where you left off.</p><button class="btn-pri full" onclick="saveIEF()" style="margin-bottom:7px">&#128190; Save Project</button><button class="btn-sec full" onclick="openImport()">&#128193; Open / Import</button></div>
       <div class="exp-card"><div class="sb-label">PDF Export</div><p>Exports as IEEE two-column (Times New Roman 10pt body, 8pt refs, 0.75&#8221;/0.625&#8221; margins). Choose <em>Save as PDF</em>.</p><button class="btn-pri full" onclick="exportPDF()">&#128196; Export PDF</button></div>
       <div class="exp-card"><div class="sb-label">Export HTML</div><p>A read-only standalone HTML copy (not re-editable). For sharing a preview &#8212; use a <em>.ief</em> file to keep editing.</p><button class="btn-sec full" onclick="exportHTML()">&#128190; Export HTML</button></div>
       <div class="exp-card"><div class="sb-label">Copy References</div><p>All IEEE-formatted references (appearance order) to clipboard.</p><button class="btn-sec full" onclick="copyRefs()">&#128203; Copy</button></div>
+      <div class="exp-card"><div class="sb-label">Version History</div><p>Earlier states of this paper, kept in this browser. Name a version before big edits.</p><input class="finput" id="versionName" placeholder="Version name (optional)" aria-label="Version name" maxlength="60" style="margin-bottom:7px"><button class="btn-pri full" onclick="saveVersion()" style="margin-bottom:7px">Save version</button><button class="btn-sec full" onclick="openHistory()">View history</button></div>
       <div class="exp-card"><div class="sb-label">Your Papers</div><p>Every paper is saved automatically in this browser as you type. Download <em>.ief</em> files to back them up or move them.</p><button class="btn-sec full" onclick="openLibrary()">Manage Papers</button></div>
       <div class="exp-card"><div class="sb-label">Stats</div><div class="stats-grid">
         <div class="stat-card"><div class="stat-val" id="xWords">0</div><div class="stat-lbl">Words</div></div>
@@ -837,10 +860,15 @@ input,textarea,select,button{font-family:inherit}button{cursor:pointer}a{text-de
     <div class="fg"><label class="flbl">Authors (press Enter or comma after each)</label><div class="atags" id="atagsCont" onclick="document.getElementById('atagIn').focus()"><input class="atag-in" id="atagIn" placeholder="e.g. J. Smith" onkeydown="handleAtag(event)" oninput="updateRefPreview()"></div></div>
     <div class="fg"><label class="flbl">Title</label><input class="finput" id="refTitle" placeholder="Title of the work" oninput="updateRefPreview()"></div>
     <div id="refDynFields"></div>
-    <div class="frow"><div class="fg"><label class="flbl">Year</label><input class="finput" id="refYear" placeholder="2024" maxlength="4" oninput="updateRefPreview()"></div><div class="fg"><label class="flbl">DOI (optional)</label><input class="finput" id="refDOI" placeholder="10.xxxx/xxxxx" oninput="updateRefPreview()"></div></div>
+    <div class="frow"><div class="fg"><label class="flbl">Year</label><input class="finput" id="refYear" placeholder="2024" maxlength="4" oninput="updateRefPreview()"></div><div class="fg"><label class="flbl">DOI (optional)</label><div class="doi-row"><input class="finput" id="refDOI" placeholder="10.xxxx/xxxxx" oninput="updateRefPreview()"><button type="button" class="rc-btn" id="doiBtn" onclick="fillFromDOI()" title="Looks the DOI up on doi.org and fills in this form">Fill from DOI</button></div></div></div>
     <div class="fg"><label class="flbl">Preview</label><div class="preview-box" id="refPreview"></div></div>
   </div>
   <div class="modal-foot"><button class="btn-sec" onclick="closeModal('refModal')">Cancel</button><button class="btn-pri" onclick="saveRef()">Save Reference</button></div>
+</div></div>
+<!-- VERSION HISTORY -->
+<div class="modal-ov" id="historyModal"><div class="modal" style="max-width:520px">
+  <div class="modal-hdr"><div class="modal-title">Version history</div><button class="modal-x" onclick="closeModal('historyModal')" aria-label="Close">&#10005;</button></div>
+  <div class="modal-body"><div id="versionList"></div></div>
 </div></div>
 <!-- CITATION PICKER -->
 <div class="modal-ov" id="citeModal"><div class="modal" style="max-width:440px">
@@ -893,6 +921,7 @@ input,textarea,select,button{font-family:inherit}button{cursor:pointer}a{text-de
     <div class="frow"><div class="fg"><label class="flbl">Rows</label><input class="finput" id="tblRows" type="number" value="3" min="1" max="20"></div><div class="fg"><label class="flbl">Columns</label><input class="finput" id="tblCols" type="number" value="3" min="1" max="10"></div></div>
     <div class="fg"><label class="flbl">Caption (8pt small-caps, appears ABOVE table as "TABLE I.")</label><input class="finput" id="tblCaption" placeholder="Table caption&#8230;"></div>
     <div class="fg"><label class="flbl">Column Headers (comma-separated)</label><input class="finput" id="tblHeaders" placeholder="Method, Accuracy, F1 Score"></div>
+    <div class="fg"><label class="flbl" for="tblPaste">Or paste cells from Excel, Sheets or CSV (first row = headers; replaces rows, columns and headers above)</label><textarea class="finput ta" id="tblPaste" placeholder="Method,Accuracy&#10;Ours,0.94" style="font-family:monospace;font-size:11px;min-height:64px"></textarea></div>
     <div class="fg"><label class="flbl">Width</label><select class="finput sel" id="tblWidth"><option value="single">Single column</option><option value="span2">Span both columns (full page width)</option></select></div>
     <div class="fg"><label class="flbl">Placement</label><select class="finput sel" id="tblPlacement"><option value="cursor">At cursor position</option><option value="top">Top of page — under authors (spans both columns)</option></select></div>
   </div>
@@ -1156,7 +1185,7 @@ function figDragStart(e,id){draggedFigId=id;e.currentTarget.classList.add('dragg
 function figDrop(e,targetId){e.preventDefault();document.querySelectorAll('.fig-card').forEach(c=>c.classList.remove('drag-over','dragging'));const id=draggedFigId;draggedFigId=null;if(id)reorderFigure(id,targetId);}
 function renderFigsPanel(){const panel=document.getElementById('figCards');panel.innerHTML='';if(!S.figs.length){panel.innerHTML='<div class="empty-st"><div class="empty-st-icon">&#128444;&#65039;</div><div class="empty-st-txt">No figures yet.</div></div>';return;}S.figs.forEach((fig,i)=>{const c=document.createElement('div');c.className='fig-card';c.draggable=true;c.ondragstart=e=>figDragStart(e,fig.id);c.ondragover=e=>{e.preventDefault();c.classList.add('drag-over');};c.ondragleave=()=>c.classList.remove('drag-over');c.ondrop=e=>figDrop(e,fig.id);c.ondragend=()=>{draggedFigId=null;document.querySelectorAll('.fig-card').forEach(x=>x.classList.remove('drag-over','dragging'));};const upDis=i===0?'disabled style="opacity:.35"':'',downDis=i===S.figs.length-1?'disabled style="opacity:.35"':'';c.innerHTML=`<img src="${esc(fig.src)}" alt="${fig.label}"><div class="fig-card-b"><div class="fig-card-lbl">☷ &nbsp;${fig.label}</div><div class="fig-card-cap">${esc(fig.caption)||'No caption'}</div><div class="fig-card-actions"><button class="rc-btn" ${upDis} onclick="moveFigure('${fig.id}','up')" aria-label="Move figure up">↑</button><button class="rc-btn" ${downDis} onclick="moveFigure('${fig.id}','down')" aria-label="Move figure down">↓</button><button class="rc-btn" onclick="replaceFigure('${fig.id}')">Replace</button><button class="rc-btn del" onclick="deleteFigure('${fig.id}')">Delete</button></div></div>`;panel.appendChild(c);});}
 function openTableModal(){openModal('tableModal');}
-function insertTable(){const rows=parseInt(document.getElementById('tblRows').value)||3,cols=parseInt(document.getElementById('tblCols').value)||3;const cap=document.getElementById('tblCaption').value.trim(),hStr=document.getElementById('tblHeaders').value.trim();const headers=hStr?hStr.split(',').map(h=>h.trim()):[];const id='t'+uid();const ths=Array.from({length:cols},(_,i)=>`<th contenteditable="true">${esc(headers[i]||'Column '+(i+1))}</th>`).join('');const tds=Array.from({length:cols},()=>'<td contenteditable="true">&#8212;</td>').join('');const trows=Array.from({length:rows},()=>`<tr>${tds}</tr>`).join('');const top=document.getElementById('tblPlacement').value==='top',span=top||document.getElementById('tblWidth').value==='span2';const html=`<div class="ieee-tbl-wrap${span?' span2':''}" data-tid="${id}" contenteditable="false"><div class="ieee-tbl-cap" data-lbl="" contenteditable="true">${esc(cap)}</div><table class="ieee-tbl"><tbody><tr>${ths}</tr>${trows}</tbody></table></div>`;if(top)insertAtTop(html);else insertHTMLAt(html+'<p><br></p>','block');closeModal('tableModal');refreshAll();markDirty();toast(`${xrefTargets.get(id)?.label||'Table'} inserted!`);}
+function insertTable(){const paste=document.getElementById('tblPaste'),data=parseCells(paste.value),rows=data.length?data.length-1:parseInt(document.getElementById('tblRows').value)||3,cols=data.length?Math.max(...data.map(r=>r.length)):parseInt(document.getElementById('tblCols').value)||3;const cap=document.getElementById('tblCaption').value.trim(),hStr=document.getElementById('tblHeaders').value.trim();const headers=data.length?data[0]:hStr?hStr.split(',').map(h=>h.trim()):[];const id='t'+uid();const ths=Array.from({length:cols},(_,i)=>`<th contenteditable="true">${esc(headers[i]||'Column '+(i+1))}</th>`).join('');const tds=Array.from({length:cols},()=>'<td contenteditable="true">&#8212;</td>').join('');const trows=Array.from({length:rows},(_,r)=>data.length?`<tr>${Array.from({length:cols},(_,c)=>`<td contenteditable="true">${esc(data[r+1][c]||'')}</td>`).join('')}</tr>`:`<tr>${tds}</tr>`).join('');const top=document.getElementById('tblPlacement').value==='top',span=top||document.getElementById('tblWidth').value==='span2';const html=`<div class="ieee-tbl-wrap${span?' span2':''}" data-tid="${id}" contenteditable="false"><div class="ieee-tbl-cap" data-lbl="" contenteditable="true">${esc(cap)}</div><table class="ieee-tbl"><tbody><tr>${ths}</tr>${trows}</tbody></table></div>`;if(top)insertAtTop(html);else insertHTMLAt(html+'<p><br></p>','block');paste.value='';closeModal('tableModal');refreshAll();markDirty();toast(`${xrefTargets.get(id)?.label||'Table'} inserted!`);}
 /* ===== TABLE EDITING (merge / split / add / delete cells) ===== */
 let tblCell=null;
 const TBL_PH='—';
@@ -1181,7 +1210,7 @@ function selectChartType(type,btn){currentChartType=type;document.querySelectorA
 function updateChartDataHint(){const hints={bar:'Label, Value per row',line:'Label, Value per row',scatter:'X, Y per row',pie:'Label, Value per row',radar:'Label, Value per row'};document.getElementById('chartDataHint').textContent='\u2014 '+hints[currentChartType];}
 function scheduleChartPreview(){clearTimeout(chartPreviewTimer);chartPreviewTimer=setTimeout(renderChartPreview,300);}
 function renderChartPreview(){const canvas=document.getElementById('chartCanvas'),ctx=canvas.getContext('2d');if(chartInstance){chartInstance.destroy();chartInstance=null;}const rawData=document.getElementById('chartData').value.trim();if(!rawData){ctx.clearRect(0,0,canvas.width,canvas.height);return;}const lines=rawData.split('\n').filter(l=>l.trim()&&l.includes(','));const labels=[],values=[],scatterData=[];lines.forEach(line=>{const parts=line.split(',');if(parts.length>=2){labels.push(parts[0].trim());const v=parseFloat(parts[1].trim());values.push(isNaN(v)?0:v);scatterData.push({x:parseFloat(parts[0].trim())||0,y:isNaN(v)?0:v});}});const gray=document.getElementById('chartGrayscale').checked;const legend=document.getElementById('chartShowLegend').checked;const fill=document.getElementById('chartFill').checked;const title=document.getElementById('chartTitle').value.trim();const xLabel=document.getElementById('chartXLabel').value.trim();const yLabel=document.getElementById('chartYLabel').value.trim();const palette=gray?['#1a1a1a','#8c8c8c','#4d4d4d','#b3b3b3','#666666','#999999','#333333','#cccccc']:['#15d3f9','#d079fb','#fa4ce6','#4ca6fa','#79fbcf','#f9d715'];const sc=gray?'#555':'#15d3f9',sb=gray?'#222':'#0a9fb8';const FONT={family:"'Times New Roman', serif",size:10};const perCat=i=>palette[i%palette.length];let datasets;if(currentChartType==='pie'||currentChartType==='radar'){datasets=[{label:title||'Data',data:values,backgroundColor:values.map((_,i)=>perCat(i)+(gray?'':'cc')),borderColor:gray?'#000':values.map((_,i)=>perCat(i)),borderWidth:1}];}else if(currentChartType==='bar'){const cols=values.map((_,i)=>perCat(i));datasets=[{label:title||'Data',data:values,backgroundColor:gray?cols:cols.map(c=>c+'cc'),borderColor:gray?'#000':cols,borderWidth:gray?0.75:1}];}else{datasets=[{label:title||'Data',data:currentChartType==='scatter'?scatterData:values,backgroundColor:sc+'55',borderColor:sb,borderWidth:1.5,fill:fill&&currentChartType==='line',pointRadius:currentChartType==='scatter'?4:3,tension:0.3}];}const scales=currentChartType!=='pie'&&currentChartType!=='radar'?{x:{title:{display:!!xLabel,text:xLabel,font:FONT},ticks:{font:FONT},grid:{color:gray?'#ddd':'#e8f7fc'}},y:{title:{display:!!yLabel,text:yLabel,font:FONT},ticks:{font:FONT},grid:{color:gray?'#ddd':'#e8f7fc'}}}:undefined;try{chartInstance=new Chart(ctx,{type:currentChartType,data:{labels:currentChartType!=='scatter'?labels:undefined,datasets},options:{responsive:false,animation:false,plugins:{title:{display:!!title,text:title,font:{...FONT,size:11},color:'#0a0a0a'},legend:{display:legend,labels:{font:FONT,color:'#0a0a0a'}}},scales}});}catch(e){console.warn(e);}}
-function insertChart(){if(!chartInstance){toast('Preview a chart first.','err');return;}doInsertFigSrc(document.getElementById('chartCanvas').toDataURL('image/png',1.0),document.getElementById('chartCaption').value.trim()||'Chart.','100%');closeModal('chartModal');}
+function insertChart(){if(!chartInstance){toast('Preview a chart first.','err');return;}/* Re-render at print resolution (about 300 dpi even across both columns). */chartInstance.options.animation=false;chartInstance.options.devicePixelRatio=2200/(chartInstance.width||500);chartInstance.resize();chartInstance.update('none');doInsertFigSrc(document.getElementById('chartCanvas').toDataURL('image/png',1.0),document.getElementById('chartCaption').value.trim()||'Chart.','100%');closeModal('chartModal');}
 
 function openModal(id){document.getElementById(id).classList.add('open');}
 function closeModal(id){document.getElementById(id).classList.remove('open');}
@@ -1659,7 +1688,7 @@ const TeX=(()=>{
     await pdfReady;
     /* isEvalSupported:false closes the font-eval hole in this pdf.js line. */
     const doc=await window.pdfjsLib.getDocument({data:bytes.slice(),isEvalSupported:false}).promise;
-    const page=await doc.getPage(1),v1=page.getViewport({scale:1}),vp=page.getViewport({scale:Math.min(4,1600/v1.width)});
+    const page=await doc.getPage(1),v1=page.getViewport({scale:1}),vp=page.getViewport({scale:Math.min(6,2200/v1.width)});
     const cv=document.createElement('canvas');cv.width=Math.ceil(vp.width);cv.height=Math.ceil(vp.height);
     await page.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;
     const url=cv.toDataURL('image/png');doc.destroy();return url;
@@ -2066,6 +2095,7 @@ function exportHTML(){
   if(!S.refs.length)clone.querySelector('.refs-section')?.remove();
   clone.querySelectorAll('[contenteditable]').forEach(e=>e.removeAttribute('contenteditable'));
   clone.querySelectorAll('[data-ph]').forEach(e=>e.removeAttribute('data-ph'));
+  if(anonymous)clone.querySelectorAll('.authors-list,[data-anonhide]').forEach(e=>e.remove());
   const css=document.getElementById('appCss').textContent;
   const extra='body{height:auto;overflow:auto;padding:32px 12px}.paper-sheet *,.paper-sheet *:hover{outline:none!important}.sec-body,.sec-body:hover,h1.paper-title-ta{border-color:transparent}h1.paper-title-ta{white-space:pre-wrap;min-height:0}span.sec-title-in{display:block}@media print{body{padding:0}}';
   const doc=`<!DOCTYPE html>\n<html lang="en" data-theme="light"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>${esc(title||'IEEE paper')}</title><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css"><style>${css}\n${extra}</style></head><body>${clone.outerHTML}</body></html>`;
@@ -2109,9 +2139,9 @@ function buildChecklist(){
   const filled=authors.filter(a=>a.name||a.dept||a.org||a.city||a.email),named=filled.filter(a=>a.name);
 
   add('Front matter','Paper has a title',wc(title)>=2&&!/^paper title$/i.test(title),title?'Use at least two words.':'Add a title at the top of the page.',$('paperTitle'));
-  add('Front matter','Every author is named',named.length>0&&named.length===filled.length,named.length?'An author block has details but no name.':'Add at least one author name.',(filled.find(a=>!a.name)||authors[0])?.el);
+  add('Front matter','Every author is named',anonymous?null:named.length>0&&named.length===filled.length,named.length?'An author block has details but no name.':'Add at least one author name.',(filled.find(a=>!a.name)||authors[0])?.el);
   const incomplete=named.filter(a=>!(a.org||a.dept)||!/@|orcid|\d{4}-\d{4}-\d{4}/i.test(a.email));
-  add('Front matter','Authors have affiliation and email / ORCID',named.length>0&&!incomplete.length,incomplete.length?'Incomplete: '+someOf(incomplete.map(a=>a.name)):'Name an author first.',incomplete[0]?.el||authors[0]?.el);
+  add('Front matter','Authors have affiliation and email / ORCID',anonymous?null:named.length>0&&!incomplete.length,incomplete.length?'Incomplete: '+someOf(incomplete.map(a=>a.name)):'Name an author first.',incomplete[0]?.el||authors[0]?.el);
   add('Front matter',`Abstract is ${amin}–${amax} words`,aw>=amin&&aw<=amax,aw<amin?`${aw} words: write ${amin-aw} more.`:`${aw} words: cut ${aw-amax}.`,abstract);
   add('Front matter','Abstract has no citations or display equations',aw?!abstract.querySelector('.cite,.ieee-eq,.xref'):null,'Move citations and references out of the abstract.',abstract.querySelector('.cite,.ieee-eq,.xref')||abstract);
   add('Front matter','At least 3 index terms',keywords.length>=3,`${plural(keywords.length,'term')} so far.`,$('kwInput'));
@@ -2139,6 +2169,8 @@ function buildChecklist(){
   /* VGTC's bibliography style sorts by author, so order only matters for IEEE. */
   add('References','References are numbered in citation order',paperStyle==='ieee'&&order.length?ordered:null,'IEEE numbers references by first appearance.',null,{label:'Sort',run:sortRefsByCitation});
 
+  const dup=duplicateRefs();
+  add('References','No duplicate references',S.refs.length>1?!dup.length:null,dup.length?`[${getRefIdx(dup[0].r.id)}] repeats [${getRefIdx(dup[0].twin.id)}].`:'',null,dup[0]&&{label:'Show',run:()=>{showPanel('refs');hlRef(dup[0].r.id);}});
   const proseNoCaps=secs.map(s=>textOf(s.body,'.ieee-fig,.ieee-tbl-wrap')).join(' ');
   const linked=new Set([...sheet().querySelectorAll('.xref')].map(x=>x.dataset.ref));
   const objects=(type)=>[...xrefTargets.entries()].filter(([,t])=>t.type===type);
@@ -2149,12 +2181,17 @@ function buildChecklist(){
     const said=mentionedNumbers(proseNoCaps,re),orphan=list.filter(([id,t])=>!linked.has(id)&&!said.has(t.num));
     add(group,`Every ${word} is referred to in the text`,list.length?!orphan.length:null,'Mention (or use Ref): '+someOf(orphan.map(([,t])=>t.label)),orphan[0]?.[1].el);
   });
+  const dpi=figureDPI(),blurry=dpi.filter(f=>f.dpi<150);
+  add('Figures & tables','Figures are sharp enough to print (150 dpi or more)',dpi.length?!blurry.length:null,blurry.length?`${blurry[0].label} prints at about ${blurry[0].dpi} dpi. Use a larger image or make it narrower.`:'',blurry[0]?.fig);
+  if(anonymous){const leaks=identityLeaks().filter(l=>!ignored.has(l.key));add('Double-blind review','Nothing in the text identifies the authors',!leaks.length,leaks.length?`${leaks.length} possible leak${leaks.length===1?'':'s'}, first: ${leaks[0].why} “${leaks[0].hit}”. See Writing review.`:'',leaks[0]?.el);}
+  if(contentLimit){const main=contentPageEstimate();add('Length',`Main text within ${plural(contentLimit,'page')} (before references)`,main<=contentLimit+.02,`About ${main.toFixed(1)} pages before references, acknowledgments and credits (estimate).`);}
   const pages=pageEstimate();
   add('Length',pageLimit?`Within the ${pageLimit}-page limit`:'Within the page limit',pageLimit?pages<=pageLimit+.02:null,pageLimit?`About ${pages.toFixed(1)} pages (estimate).`:'',null);
   const applicable=items.filter(i=>i.state!==null),done=applicable.filter(i=>i.state).length;
   return{items,done,total:applicable.length,ready:done===applicable.length};
 }
 function runChecklist(){
+  applyAnon();
   const prev=lastChecklist,c=buildChecklist();lastChecklist=c;
   const pill=document.getElementById('readyPill');
   pill.classList.toggle('ready',c.ready);setText(pill,c.ready?'✓ Ready':`Draft ${c.done}/${c.total}`);
@@ -2163,7 +2200,7 @@ function runChecklist(){
   document.getElementById('checkBar').parentElement.classList.toggle('ready',c.ready);
   if(prev&&!prev.ready&&c.ready)toast('All checks passed. This paper is Ready!');
   const list=document.getElementById('checkList'),sig=JSON.stringify(c.items.map(i=>[i.label,i.state,i.state?'':i.detail]));
-  list._items=c.items;if(list.dataset.sig===sig)return;list.dataset.sig=sig;
+  list._items=c.items;runReview();if(list.dataset.sig===sig)return;list.dataset.sig=sig;
   let html='',group='';
   c.items.forEach((it,i)=>{
     if(it.group!==group){group=it.group;html+=`<li class="chk-group">${esc(group)}</li>`;}
@@ -2195,7 +2232,7 @@ function collectProject(){
   const sections=[...document.querySelectorAll('.paper-section')].map(s=>({id:s.dataset.sid,title:s.querySelector('.sec-title-in')?.value||'',unnumbered:s.dataset.unnum==='1',body:withoutControls(s.querySelector('.sec-body')?.innerHTML||'')}));
   /* Full-width blocks placed under the authors sit before the abstract. */
   let topBlocks='';for(const ch of document.querySelector('.paper-body').children){if(ch.classList.contains('abstract-wrap'))break;topBlocks+=ch.outerHTML;}
-  return{format:'IEEEForge',version:IEF_VERSION,savedAt:new Date().toISOString(),style:paperStyle,pageLimit,
+  return{format:'IEEEForge',version:IEF_VERSION,savedAt:new Date().toISOString(),style:paperStyle,pageLimit,contentLimit,anonymous,ignored:[...ignored],
     title:document.getElementById('paperTitle').value||'',authors,abstract:document.getElementById('abstractEd').innerHTML||'',keywords:[...keywords],
     topBlocks:withoutControls(topBlocks),sections,refs:S.refs,figs:S.figs.map(({src,...f})=>f)};
 }
@@ -2208,6 +2245,7 @@ function loadProject(data){
   try{
     dismissActionToasts();hideTblTb();hideInlineTb();bodyRange=null;lastEditEl=null;S.figs=[];
     applyStyle(data.style);pageLimit=data.pageLimit>0?data.pageLimit:null;document.getElementById('pageLimitIn').value=pageLimit||'';
+    anonymous=data.anonymous===true;contentLimit=data.contentLimit>0?+data.contentLimit:null;ignored=new Set(Array.isArray(data.ignored)?data.ignored.map(String):[]);syncReviewControls();
     const titleEl=document.getElementById('paperTitle');titleEl.value=String(data.title||'');
     document.getElementById('authorsList').innerHTML='';(Array.isArray(data.authors)&&data.authors.length?data.authors:[{}]).forEach(addAuthorWith);
     document.getElementById('abstractEd').innerHTML=sanitizeHTML(data.abstract);
@@ -2229,6 +2267,294 @@ function loadProject(data){
 function iefFileName(title){const n=(title||'ieee-paper').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,48);return(n||'ieee-paper')+'.ief';}
 function downloadIEF(data,name){download(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),iefFileName(name));}
 function saveIEF(){refreshAll();const data=collectProject();downloadIEF(data,data.title||current?.name);toast('Project saved (.ief)');}
+
+/* =====================================================================
+   SUBMISSION CHECKS & WRITING REVIEW
+   Objective problems (duplicates, blurry figures, identity leaks, page
+   budget) join the readiness checklist. Style heuristics can be wrong, so
+   they are listed separately, can be ignored, and never block "Ready".
+===================================================================== */
+let contentLimit=null,anonymous=false,ignored=new Set();
+const ACK_RE=/acknowledg/i,BACK_MATTER_RE=/acknowledg|figure credits?|supplemental|supplementary/i;
+const SKIP_TEXT='.ieee-fig,.ieee-tbl-wrap,.ieee-eq,.ieee-code,.fig-quick';
+const PROSE_SKIP='.cite,.xref,.imath,.ieee-eq,.ieee-code,.fig-quick';
+const hiddenForReview=el=>anonymous&&!!el.closest('[data-anonhide]');
+
+function applyAnon(){
+  sheet().classList.toggle('anon',anonymous);
+  document.querySelectorAll('.paper-section').forEach(s=>{
+    const hide=anonymous&&ACK_RE.test(s.querySelector('.sec-title-in').value);
+    if(s.hasAttribute('data-anonhide')!==hide)s.toggleAttribute('data-anonhide',hide);
+  });
+}
+function setAnonymous(on){anonymous=!!on;markDirty();refreshAll();toast(anonymous?'Review copy: authors and acknowledgments are hidden here and in exports. Nothing is deleted.':'Authors and acknowledgments are shown again.','inf');}
+function setContentLimit(v){const n=parseFloat(v);contentLimit=n>0?n:null;markDirty();runChecklist();}
+function useVisLimits(){contentLimit=9;pageLimit=11;document.getElementById('contentLimitIn').value=9;document.getElementById('pageLimitIn').value=11;markDirty();runChecklist();}
+function syncReviewControls(){
+  document.getElementById('anonIn').checked=anonymous;
+  document.getElementById('contentLimitIn').value=contentLimit||'';
+}
+
+/* Pages used before references and back matter. Column fragments each report
+   their own rectangle, and two columns of height make one page-height. */
+function contentPageEstimate(){
+  const s=sheet(),scale=s.getBoundingClientRect().height/(s.offsetHeight||1)||1;
+  const tail=[...s.querySelectorAll('.refs-section'),...[...s.querySelectorAll('.paper-section')].filter(x=>BACK_MATTER_RE.test(x.querySelector('.sec-title-in').value))];
+  const body=s.querySelector('.paper-body'),cols=parseInt(getComputedStyle(body).columnCount)||1;
+  let h=0;tail.forEach(el=>[...el.getClientRects()].forEach(r=>{h+=r.height/scale;}));
+  return Math.max(0,pageEstimate()-h/cols/(9.25*96));
+}
+
+/* Resolution of a raster image at the size it will print (column 3.5in, page 7.16in). */
+function figureDPI(){
+  return[...sheet().querySelectorAll('.ieee-fig')].flatMap(fig=>[...fig.querySelectorAll('img')].map(img=>{
+    const src=img.getAttribute('src')||'';if(!img.naturalWidth||/^data:image\/svg|\.svg(\?|$)|#placeholder$/i.test(src))return null;
+    const fw=fig.getBoundingClientRect().width,iw=img.getBoundingClientRect().width;if(!fw||!iw)return null;
+    const inches=(fig.classList.contains('span2')?7.16:3.5*Math.min(1,(parseFloat(fig.style.width)||100)/100))*Math.min(1,iw/fw);
+    return{fig,img,dpi:Math.round(img.naturalWidth/inches),label:xrefTargets.get(fig.dataset.fid)?.label||'Figure'};
+  })).filter(Boolean);
+}
+
+const normTitle=t=>String(t||'').toLowerCase().replace(/<[^>]*>/g,'').replace(/[^\p{L}\p{N}]+/gu,'');
+const normDOI=d=>String(d||'').replace(DOI_PREFIX,'').trim().toLowerCase();
+function duplicateRefs(){
+  const out=[];S.refs.forEach((r,i)=>{
+    const twin=S.refs.slice(0,i).find(o=>(normDOI(r.doi)&&normDOI(r.doi)===normDOI(o.doi))||(normTitle(r.title)&&normTitle(r.title)===normTitle(o.title)&&r.year===o.year&&(!normDOI(r.doi)||!normDOI(o.doi))));
+    if(twin)out.push({r,twin});
+  });return out;
+}
+
+/* Places where a reviewer could learn who wrote the paper. */
+function identityLeaks(){
+  const esc_=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const plain=h=>{const d=document.createElement('div');d.innerHTML=h;return d.textContent.replace(/\s+/g,' ').trim();};
+  const terms=[];
+  document.querySelectorAll('#authorsList .author-entry').forEach(el=>{
+    const g=k=>plain(el.querySelector(`[data-au-${k}]`)?.innerHTML||'');
+    const name=g('name'),last=name.split(' ').pop()||'';
+    if(name.length>3)terms.push([name,'author name','i']);
+    if(last.length>2&&last!==name)terms.push([last,'author surname','']);
+    if(g('org').length>4)terms.push([g('org'),'affiliation','i']);
+    (g('email').match(/[^\s,;]+@[^\s,;]+/g)||[]).forEach(m=>terms.push([m,'email address','i']));
+  });
+  const rules=[
+    ...terms.map(([t,why,f])=>[new RegExp(`(?<![\\p{L}\\p{N}])${esc_(t)}(?![\\p{L}\\p{N}])`,'u'+f),why]),
+    [/\b(?:our|my) (?:own )?(?:previous|prior|earlier|past) (?:work|paper|study|studies|system|research)\b/i,'first-person self-citation'],
+    [/\bwe (?:have )?(?:previously|earlier) (?:\w+ed|shown|built)\b/i,'first-person self-citation'],
+    [/\b(?:github|gitlab|bitbucket)\.(?:com|org|io)\/[^\s)\]]+|\b[\w-]+\.github\.io\b/i,'personal repository link']
+  ];
+  const places=[document.getElementById('paperTitle'),document.getElementById('abstractEd'),{value:keywords.join(', '),el:document.getElementById('kwInput')},...sheet().querySelectorAll('.paper-body>.ieee-fig,.paper-body>.ieee-tbl-wrap')];
+  document.querySelectorAll('.paper-section').forEach(s=>{if(!s.hasAttribute('data-anonhide'))places.push(s.querySelector('.sec-title-in'),s.querySelector('.sec-body'));});
+  const out=[];places.filter(Boolean).forEach(el=>{const t=(el.value!==undefined?el.value:textOf(el)).replace(/\s+/g,' '),node=el.el||el;rules.forEach(([re,why])=>{const m=re.exec(t);if(m&&!out.some(o=>o.el===node&&o.why===why))out.push({el:node,why,hit:m[0],key:`anon:${why}|${m[0].toLowerCase()}`});});});
+  return out;
+}
+
+/* ---------- Writing review ---------- */
+/* Paragraph-like blocks of prose, in reading order. */
+function proseBlocks(){
+  const out=[];
+  const walk=(root,kind)=>{
+    if(!root)return;
+    const blocks=[...root.children].filter(c=>/^(P|DIV|UL|OL|BLOCKQUOTE)$/.test(c.tagName)&&!c.matches(SKIP_TEXT));
+    const loose=[...root.childNodes].some(n=>n.nodeType===3&&n.data.trim()||n.nodeType===1&&!/^(P|DIV|UL|OL|BLOCKQUOTE|BR|TABLE)$/.test(n.tagName)&&!n.matches('.ieee-h2'));
+    if(loose||!blocks.length){if(textOf(root,SKIP_TEXT).trim())out.push({el:root,kind,root});return;}
+    blocks.forEach(b=>{if(/^(UL|OL)$/.test(b.tagName))b.querySelectorAll('li').forEach(li=>out.push({el:li,kind,root}));else if(b.querySelector(':scope>p,:scope>div:not(.ieee-fig):not(.ieee-tbl-wrap):not(.ieee-eq),:scope>ul,:scope>ol'))walk(b,kind);else out.push({el:b,kind,root});});
+  };
+  walk(document.getElementById('abstractEd'),'abstract');
+  document.querySelectorAll('.paper-section').forEach(s=>{if(!s.hasAttribute('data-anonhide'))walk(s.querySelector('.sec-body'),'body');});
+  const read=el=>{const c=el.cloneNode(true);c.querySelectorAll('br').forEach(br=>br.replaceWith('\u2028'));return textOf(c,SKIP_TEXT+',ul,ol,.ieee-h2,.ieee-h3,.ieee-h4').replace(/\u00a0/g,' ').replace(/[ \t\r\n]+/g,' ').trim();};
+  return out.map(b=>({...b,text:read(b.el)})).filter(b=>b.text);
+}
+/* Text nodes a safe automatic fix may touch (never citations, math or code). */
+function proseNodes(el){const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest(PROSE_SKIP+',.ieee-fig,.ieee-tbl-wrap')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT}),a=[];while(w.nextNode())a.push(w.currentNode);return a;}
+function fixText(blocks,re,to){
+  const roots=[...new Set(blocks.map(b=>b.root))],before=roots.map(r=>r.innerHTML);let n=0;
+  blocks.forEach(b=>proseNodes(b.el).forEach(node=>{const next=node.data.replace(re,to);if(next!==node.data){node.data=next;n++;}}));
+  if(!n){toast('That text is split by formatting; please edit it by hand.','inf');return;}
+  markDirty();refreshAll();
+  toast('Fixed.','',{label:'Undo',run:()=>{roots.forEach((r,i)=>{r.innerHTML=before[i];});markDirty();refreshAll();}});
+}
+/* Rendered line boxes of a paragraph. */
+function lineBoxes(el){
+  const range=document.createRange();range.selectNodeContents(el);
+  const width=el.getClientRects()[0]?.width||0,lines=[];
+  [...range.getClientRects()].forEach(r=>{
+    if(r.width<1||r.height<1||r.height>width/3)return;
+    const mid=r.top+r.height/2,l=lines.find(l=>Math.abs(l.mid-mid)<r.height*.6&&Math.abs(l.left-r.left)<width);
+    if(l){l.left=Math.min(l.left,r.left);l.right=Math.max(l.right,r.right);}else lines.push({mid,left:r.left,right:r.right});
+  });
+  return{lines,width};
+}
+const KNOWN_ACRONYMS=new Set('IEEE ACM USA UK EU PDF HTML URL DOI ID OK TV PhD II III IV VI VII VIII IX XI XII AND OR NOT NOTE TODO TBD FIXME XXX CC BY SA NC ND'.split(' '));
+const UNIT_RE=/(\d)(ms|µs|μs|ns|kHz|MHz|GHz|Hz|KB|MB|GB|TB|km|cm|mm|nm|kg|mg|dB|fps)(?![\p{L}\p{N}])/gu;
+const ETAL_RE=/\b(?:[Ee]t\.\s*[Aa]l\b\.?|et\s+al(?![.\p{L}])|Et\s+[Aa]l\b\.?)/gu;
+function snippet(text,i,len=0){const a=Math.max(0,i-30),b=Math.min(text.length,i+len+40);return`${a?'…':''}${text.slice(a,b).trim()}${b<text.length?'…':''}`;}
+
+function reviewFindings(){
+  const blocks=proseBlocks(),found=[];
+  const add=(type,title,key,detail,el,fix=null)=>found.push({type,title,key:`${type}:${key}`,detail,el,fix});
+  const each=(list,re,type,title,why,fix)=>list.forEach(b=>{for(const m of b.text.matchAll(re))add(type,title,m[0]+'|'+snippet(b.text,m.index,m[0].length),`${why} “${snippet(b.text,m.index,m[0].length)}”`,b.el,fix);});
+
+  if(anonymous)identityLeaks().forEach(l=>found.push({type:'anon',title:'Possible identity leak',key:l.key,detail:`${l.why[0].toUpperCase()+l.why.slice(1)}: “${l.hit}”`,el:l.el,fix:null}));
+  [['fig','figure','Figs?\\.|Figures?|figures?'],['tbl','table','Tables?|TABLES?|tables?']].forEach(([type,word,re])=>{
+    const count=[...xrefTargets.values()].filter(t=>t.type===type).length;
+    blocks.forEach(b=>mentionedNumbers(b.text,re).forEach(n=>{if(n>count)add('ghost','Text mentions a missing figure or table',`${type}${n}`,`There is no ${word} ${n}: “${b.text.slice(Math.max(0,b.text.search(new RegExp(`(?:${re})\\s*[\\dIVXL]`))-20)).slice(0,60)}…”`,b.el);}));
+  });
+
+  /* Acronyms used before (or without) being spelled out. */
+  const all=blocks.map(b=>b.text).join('\n'),seen=new Set();let offset=0;
+  blocks.forEach(b=>{
+    if(b.text!==b.text.toUpperCase())for(const m of b.text.matchAll(/(?<![\p{L}\p{N}_\\-])[A-Z][A-Z0-9]{1,6}(?=s?(?![\p{L}\p{N}_]))/gu)){
+      const a=m[0];if(seen.has(a)||KNOWN_ACRONYMS.has(a)||!/[A-Z].*[A-Z]/.test(a))continue;seen.add(a);
+      const def=all.search(new RegExp(`\\(\\s*${a}s?\\s*[);,]|(?<![\\p{L}\\p{N}])${a}s?\\s*\\(\\s*[A-Za-z][a-z]+[ -]`,'u'));
+      if(def<0||def>offset+m.index+1)add('acronym','Spell out acronyms at first use',a,`${a} ${def<0?'is never defined':'is used before it is defined'}.`,b.el);
+    }
+    offset+=b.text.length+1;
+  });
+  each(blocks,/(?<![\p{L}\p{N}'’-])(?!(?:that|had)\b)(\p{L}{2,})\s+\1(?![\p{L}\p{N}'’-])/giu,'repeat','Repeated word','In',
+    {label:'Fix',re:/(?<![\p{L}\p{N}'’-])(?!(?:that|had)\b)(\p{L}{2,})\s+\1(?![\p{L}\p{N}'’-])/giu,to:'$1'});
+  each(blocks,ETAL_RE,'etal','Write “et al.”','In',{label:'Fix',re:ETAL_RE,to:'et al.'});
+  each(blocks,/\bFigs?\.(?=\d)/g,'figspace','Add a space after “Fig.”','In',{label:'Fix',re:/\b(Figs?\.)(?=\d)/g,to:'$1 '});
+  if(paperStyle==='ieee')each(blocks,/\b[Ff]igures?\s+(?=\d)/g,'figword','IEEE style writes “Fig.” in text','In',{label:'Fix',re:/\b[Ff]igure(s?)[\s ]+(?=\d)/g,to:(m,s)=>`Fig${s}. `});
+  each(blocks,UNIT_RE,'unit','Space between number and unit','In',{label:'Fix',re:UNIT_RE,to:'$1 $2'});
+  each(blocks,/\[\d{1,3}(?:\s*[,–-]\s*\d{1,3})*\]/g,'typed','Typed citation numbers will not renumber','Replace with the Cite button:');
+  blocks.forEach(b=>{
+    b.text.split(/\u2028|(?<=[.!?])\s+(?=[\p{Lu}\p{N}“("])/u).forEach(s=>{const w=wc(s),commas=(s.match(/,(?!\d)/g)||[]).length;if(w>40||commas>=5)add('long','Long sentence',s.slice(0,60),`${w} words, ${commas} commas: “${s.slice(0,70).trim()}…”`,b.el);});
+    if(b.kind!=='body'||b.el===b.root||!b.el.offsetParent||b.el.querySelector('br:not(:last-child),ul,ol'))return;
+    const{lines,width}=lineBoxes(b.el),n=lines.length,start=`“${b.text.slice(0,50)}…”`;
+    if(n>15)add('para','Long paragraph',b.text.slice(0,60),`${n} lines. Consider splitting or tightening ${start}`,b.el);
+    const last=lines[n-1];
+    if(n>=3&&last.right-last.left<width*.15)add('orphan','Nearly empty last line (space to save)',b.text.slice(0,60),`Trim a few words to save a line in ${start}`,b.el);
+  });
+  figureDPI().filter(f=>f.dpi>=150&&f.dpi<300).forEach(f=>add('dpi','Figure below 300 dpi',f.fig.dataset.fid,`${f.label} prints at about ${f.dpi} dpi. IEEE recommends 300 or more for photos.`,f.fig));
+  const people=blocks.find(b=>/\b(?:participants|user stud(?:y|ies)|human subjects|respondents|interviewees)\b/i.test(b.text));
+  if(people&&!/\b(?:IRB|ethic\w*|institutional review|informed consent|consent(?:ed)?)\b/i.test(all+' '+[...document.querySelectorAll('.sec-title-in')].map(i=>i.value).join(' ')))add('ethics','Add an ethics / consent statement','people','The paper mentions study participants but no ethics approval or consent.',people.el);
+  const noDOI=S.refs.filter(r=>/^(journal|conference)$/.test(r.type)&&!r.doi);
+  noDOI.forEach(r=>add('doi','References without a DOI',r.id,`[${getRefIdx(r.id)}] ${r.title||'Untitled'}`,null,{label:'Edit',run:()=>openRefModal(r.id)}));
+  return found.map(f=>({...f,blocks}));
+}
+
+function runReview(){
+  const list=document.getElementById('reviewList');if(!list)return;
+  const found=reviewFindings(),open=found.filter(f=>!ignored.has(f.key)),groups=new Map();
+  open.forEach(f=>{if(!groups.has(f.type))groups.set(f.type,[]);groups.get(f.type).push(f);});
+  setText(document.getElementById('reviewSummary'),open.length?`${plural(open.length,'suggestion')}. These are optional and do not affect “Ready”.`:'No writing suggestions.');
+  document.getElementById('reviewReset').style.display=found.length>open.length?'':'none';
+  list._groups=[...groups.values()];
+  const html=list._groups.map((g,i)=>{const f=g[0];return`<li class="chk rev"><span class="chk-ico" aria-hidden="true">!</span><div class="chk-body"><div class="chk-label">${esc(f.title)}${g.length>1?` <span class="rev-n">×${g.length}</span>`:''}</div><div class="chk-detail">${esc(f.detail)}</div><div class="rev-btns">${f.el?`<button class="rc-btn" data-act="go" data-g="${i}">Go</button>`:''}${f.fix?`<button class="rc-btn" data-act="fix" data-g="${i}">${f.fix.re&&g.length>1?'Fix all':esc(f.fix.label)}</button>`:''}<button class="rc-btn" data-act="ignore" data-g="${i}">Ignore</button>${g.length>1?`<button class="rc-btn" data-act="ignoreall" data-g="${i}">Ignore all</button>`:''}</div></div></li>`;}).join('');
+  if(list.dataset.html!==html){list.dataset.html=html;list.innerHTML=html;}
+}
+function resetIgnored(){ignored.clear();markDirty();runReview();}
+document.getElementById('reviewList').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const g=e.currentTarget._groups[b.dataset.g];if(!g)return;const f=g[0];
+  if(b.dataset.act.startsWith('ignore')){(b.dataset.act==='ignore'?[f]:g).forEach(x=>ignored.add(x.key));markDirty();runChecklist();}
+  else if(b.dataset.act==='go'){if(f.el?.isConnected)flash(f.el);else refreshAll();}
+  else if(f.fix.run)f.fix.run();
+  else fixText([...new Map(g.filter(x=>x.el.isConnected).map(x=>[x.el,f.blocks.find(b=>b.el===x.el)])).values()],f.fix.re,f.fix.to);
+});
+
+/* =====================================================================
+   VERSION HISTORY
+   Snapshots live in their own database, so the paper library is untouched.
+===================================================================== */
+const History=(()=>{
+  const MAX=30,EVERY=10*60*1000;let dbp=null;const last=new Map();
+  const open=()=>dbp||(dbp=new Promise((res,rej)=>{const r=indexedDB.open('ieeeforge-history',1);r.onupgradeneeded=()=>r.result.createObjectStore('versions',{keyPath:'id'}).createIndex('paper','paper');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);setTimeout(()=>rej(new Error('History database timed out')),5000);}));
+  const tx=async(mode,fn)=>{const db=await open();return new Promise((res,rej)=>{const t=db.transaction('versions',mode);let out;fn(t.objectStore('versions'),v=>{out=v;});t.oncomplete=()=>res(out);t.onerror=t.onabort=()=>rej(t.error);});};
+  const list=async paper=>(await tx('readonly',(s,done)=>{const q=s.index('paper').getAll(paper);q.onsuccess=()=>done(q.result);})).sort((a,b)=>b.at-a.at);
+  const body=d=>JSON.stringify({...d,savedAt:0});
+  let chain=Promise.resolve();
+  function add(paper,data,label,{manual=false}={}){
+    const run=async()=>{
+      const all=await list(paper);
+      if(!manual&&all[0]&&body(all[0].data)===body(data)){last.set(paper,Date.now());return false;}
+      const at=Math.max(Date.now(),(all[0]?.at||0)+1),v={id:uid()+uid(),paper,at,label,manual,data:JSON.parse(JSON.stringify(data))};
+      await tx('readwrite',s=>{s.put(v);});last.set(paper,at);
+      /* Prune the oldest automatic snapshots first; named ones go last. */
+      const extra=[v,...all].slice().sort((a,b)=>(b.manual-a.manual)||(b.at-a.at)).slice(MAX).filter(x=>x.id!==v.id);
+      if(extra.length)await tx('readwrite',s=>extra.forEach(x=>s.delete(x.id)));
+      return true;
+    };
+    const p=chain.then(run);chain=p.catch(e=>console.warn('Version history unavailable.',e));return p;
+  }
+  return{
+    add,list,
+    get:id=>tx('readonly',(s,done)=>{const q=s.get(id);q.onsuccess=()=>done(q.result);}),
+    removeAll:async paper=>{const all=await list(paper);await tx('readwrite',s=>all.forEach(x=>s.delete(x.id)));},
+    /* Called after each autosave: keep a snapshot every ten minutes of editing. */
+    async tick(paper,data){if(!last.has(paper)){const all=await list(paper);last.set(paper,all[0]?.at||0);}if(Date.now()-last.get(paper)>=EVERY)await add(paper,data,'Autosave');}
+  };
+})();
+const quietly=p=>Promise.resolve(p).catch(e=>console.warn('Version history unavailable.',e));
+async function saveVersion(){
+  if(!current||!await flushOrWarn())return;
+  const input=document.getElementById('versionName'),name=input.value.trim();
+  try{await History.add(current.id,collectProject(),name||'Saved version',{manual:true});input.value='';toast('Version saved.');if(document.getElementById('historyModal').classList.contains('open'))renderHistory();}
+  catch(e){console.warn(e);toast('Could not save a version in this browser. Download a .ief file instead.','err');}
+}
+async function openHistory(){openModal('historyModal');await renderHistory();}
+async function renderHistory(){
+  const box=document.getElementById('versionList');let all=[];
+  try{all=await History.list(current.id);}catch(e){box.innerHTML='<p class="chk-detail">Version history is not available in this browser.</p>';return;}
+  box.innerHTML=all.length?all.map(v=>{const d=document.createElement('div');d.innerHTML=sanitizeHTML((v.data.abstract||'')+(v.data.sections||[]).map(s=>' '+s.body).join(' '));return`<div class="ver-row"><div class="ver-info"><div class="chk-label">${esc(v.label)}</div><div class="chk-detail">${esc(new Date(v.at).toLocaleString())} · ${wc(textOf(d)).toLocaleString()} words · ${plural((v.data.refs||[]).length,'reference')}</div></div><button class="rc-btn" data-v="${v.id}" data-act="restore">Restore</button><button class="rc-btn" data-v="${v.id}" data-act="copy">Open copy</button></div>`;}).join(''):'<p class="chk-detail">No versions yet. One is kept when you open a paper, every 10 minutes while you edit, and whenever you press “Save version”.</p>';
+}
+async function restoreVersion(id){
+  const v=await History.get(id);if(!v||v.paper!==current.id||!await flushOrWarn())return;
+  try{await History.add(current.id,collectProject(),'Before restoring',{manual:false});}catch(e){toast('Could not back up the current text, so nothing was restored.','err');return;}
+  if(!loadProject(v.data))return;
+  docDirty=true;await autosaveNow();closeModal('historyModal');toast('Version restored. The text you replaced is in the history too.');
+}
+async function copyVersion(id){
+  const v=await History.get(id);if(!v||!await flushOrWarn())return;
+  const all=await Store.list(),base=(current.name||v.data.title||'Untitled paper')+' — earlier version',name=all.some(r=>displayName(r)===base)?uniqueName(base,all):base;
+  await createPaper(v.data,name,{flush:false});closeModal('historyModal');toast(`Opened “${name}” as a separate paper.`);
+}
+document.getElementById('versionList').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;(b.dataset.act==='restore'?restoreVersion:copyVersion)(b.dataset.v).catch(err=>{console.error(err);toast('That version could not be opened.','err');});});
+
+/* =====================================================================
+   ADD A REFERENCE BY DOI
+===================================================================== */
+async function fillFromDOI(){
+  const input=document.getElementById('refDOI'),btn=document.getElementById('doiBtn');
+  const doi=input.value.trim().replace(DOI_PREFIX,'');
+  if(!/^10\.\d{4,9}\/\S+$/.test(doi)){toast('Enter a DOI such as 10.1109/5.771073.','err');input.focus();return;}
+  const stop=new AbortController(),timer=setTimeout(()=>stop.abort(),15000),editing=S.editRefId;
+  btn.disabled=true;btn.textContent='Looking up…';
+  try{
+    const res=await fetch('https://doi.org/'+doi.split('/').map(encodeURIComponent).join('/'),{headers:{Accept:'application/x-bibtex'},signal:stop.signal,referrerPolicy:'no-referrer'});
+    if(!res.ok)throw new Error(res.status===404?'No record found for that DOI.':`The DOI service answered ${res.status}.`);
+    const entry=bibEntries(await res.text())[0];if(!entry)throw new Error('The DOI service sent no citation data.');
+    const ref=bibToRef(entry);
+    /* The dialog may have been closed or reused while we waited. */
+    if(!document.getElementById('refModal').classList.contains('open')||S.editRefId!==editing||input.value.trim().replace(DOI_PREFIX,'')!==doi)return;
+    document.getElementById('refType').value=REF_FIELDS[ref.type]?ref.type:'journal';updateRefFields();
+    if(ref.title)document.getElementById('refTitle').value=ref.title;
+    if(ref.year)document.getElementById('refYear').value=ref.year;
+    input.value=ref.doi||doi;
+    if(ref.authors?.length){S.authorTags=[...ref.authors];renderAtags();}
+    Object.entries(REF_FIELDS[ref.type]||{}).forEach(([k,eid])=>{const el=document.getElementById(eid);if(el&&ref[k])el.value=ref[k];});
+    updateRefPreview();toast('Details filled in. Please check them before saving.');
+  }catch(e){toast(e.name==='AbortError'||e instanceof TypeError?'Could not reach doi.org. Check your connection or type the details.':e.message,'err');}
+  finally{clearTimeout(timer);btn.disabled=false;btn.textContent='Fill from DOI';}
+}
+
+/* =====================================================================
+   PASTED SPREADSHEET CELLS -> TABLE ROWS
+===================================================================== */
+function parseCells(raw){
+  const text=raw.replace(/\r\n?/g,'\n').replace(/^\n+|\n+$/g,'');if(!text.trim())return[];
+  const sep=text.includes('\t')?'\t':',',rows=[];let row=[],cell='',quoted=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(quoted){if(c==='"'){if(text[i+1]==='"'){cell+='"';i++;}else quoted=false;}else cell+=c;}
+    else if(c==='"'&&!cell.trim()){quoted=true;cell='';}
+    else if(c===sep){row.push(cell.trim());cell='';}
+    else if(c==='\n'){row.push(cell.trim());rows.push(row);row=[];cell='';}
+    else cell+=c;
+  }
+  row.push(cell.trim());rows.push(row);
+  return rows.slice(0,200).map(r=>r.slice(0,20));
+}
 
 /* =====================================================================
    PAPER LIBRARY
@@ -2271,7 +2597,7 @@ async function doSave(){
       rec.id=uid();rec.name=displayName(rec)+' (copy from this tab)';rec.createdAt=Date.now();await Store.put(rec);
       cur.id=rec.id;cur.name=rec.name;cur.createdAt=rec.createdAt;toast('This paper changed in another tab, so your version was saved as a separate copy.','inf');
     }
-    ls.del(RECOVERY+cur.id);cur.rev=rec.rev;remember(cur.id);showPaperName();autosaveWarned=false;
+    ls.del(RECOVERY+cur.id);quietly(History.tick(cur.id,data));cur.rev=rec.rev;remember(cur.id);showPaperName();autosaveWarned=false;
     setSaveStatus('Saved '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}));return true;
   }catch(e){console.error(e);docDirty=true;setSaveStatus('Not saved');if(!autosaveWarned){autosaveWarned=true;toast('Browser storage failed. Save a .ief file to be safe.','err');}return false;}
 }
@@ -2281,7 +2607,7 @@ async function openPaper(id,{flush=true}={}){
   const rec=await Store.get(id);if(!rec){toast('That paper no longer exists.','err');return false;}
   current={id:rec.id,name:rec.name||'',createdAt:rec.createdAt,rev:rec.rev};
   if(!loadProject(rec.data))return false;
-  remember(id);showPaperName();setSaveStatus('Saved');
+  remember(id);showPaperName();setSaveStatus('Saved');quietly(History.add(id,collectProject(),'Opened'));
   if(!rec.status){docDirty=true;await autosaveNow();}
   return true;
 }
@@ -2309,10 +2635,10 @@ async function deletePaper(id){
   const rec=await Store.get(id);if(!rec)return;
   if(!confirm(`Permanently delete “${displayName(rec)}”? This cannot be undone.`))return;
   if(id===current.id){
-    clearTimeout(autosaveTimer);await saveChain;docDirty=false;await Store.del(id);
+    clearTimeout(autosaveTimer);await saveChain;docDirty=false;await Store.del(id);quietly(History.removeAll(id));
     const rest=(await Store.list()).sort((a,b)=>b.updatedAt-a.updatedAt);
     if(rest.length)await openPaper(rest[0].id,{flush:false});else await createPaper(blankProject('ieee'),'',{flush:false});
-  }else await Store.del(id);
+  }else await Store.del(id);quietly(History.removeAll(id));
   ls.del(RECOVERY+id);toast('Paper deleted.','inf');renderLibrary();
 }
 async function openLibrary(){if(!await flushOrWarn())return;await renderLibrary();openModal('libraryModal');}
